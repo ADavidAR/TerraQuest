@@ -1,0 +1,137 @@
+import polyline from "@mapbox/polyline";
+
+const engine = process.env.EXPO_PUBLIC_VALHALLA_URL?.replace(/\/+$/, "");
+export const api = process.env.EXPO_PUBLIC_ROUTE_API_URL?.replace(/\/+$/, "");
+
+export function isPosition(p) {
+  return (
+    Array.isArray(p) &&
+    Number.isFinite(p[0]) &&
+    Number.isFinite(p[1]) &&
+    Math.abs(p[0]) <= 180 &&
+    Math.abs(p[1]) <= 90
+  );
+}
+export function bounds(points) {
+  return points.reduce(
+    ([w, s, e, n], [x, y]) => [
+      Math.min(w, x),
+      Math.min(s, y),
+      Math.max(e, x),
+      Math.max(n, y),
+    ],
+    [180, 90, -180, -90],
+  );
+}
+export async function request(url, options) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  try {
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+    });
+    if (!response.ok)
+      throw new Error("El servicio respondió con HTTP " + response.status);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+export function routeFromTrip(trip) {
+  if (
+    !Array.isArray(trip?.legs) ||
+    !trip.legs.length ||
+    !Number.isFinite(trip.summary?.length) ||
+    trip.summary.length < 0 ||
+    !Number.isFinite(trip.summary?.time) ||
+    trip.summary.time < 0
+  )
+    throw new Error("Valhalla no devolvió un recorrido válido.");
+  const coordinates = [],
+    maneuvers = [];
+  for (const leg of trip.legs) {
+    if (typeof leg.shape !== "string")
+      throw new Error("Falta la geometría de un tramo.");
+    const part = polyline.decode(leg.shape, 6).map(([lat, lon]) => [lon, lat]);
+    if (part.length < 2 || !part.every(isPosition))
+      throw new Error("Geometría inválida.");
+    const last = coordinates[coordinates.length - 1];
+    if (last && last[0] === part[0][0] && last[1] === part[0][1]) part.shift();
+    for (const position of part) coordinates.push(position);
+    for (const turn of leg.maneuvers || [])
+      if (turn.instruction) maneuvers.push(turn.instruction);
+  }
+  return {
+    geometry: { type: "LineString", coordinates },
+    km: trip.summary.length,
+    seconds: trip.summary.time,
+    maneuvers,
+  };
+}
+export async function calculate(points) {
+  if (!engine)
+    throw new Error(
+      "Configura EXPO_PUBLIC_VALHALLA_URL para calcular el sendero.",
+    );
+  if (points.length < 2 || !points.every(isPosition))
+    throw new Error("Selecciona origen y destino en el mapa.");
+  const result = await request(engine + "/route", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      locations: points.map(([lon, lat]) => ({ lon, lat, type: "break" })),
+      costing: "pedestrian",
+      shape_format: "polyline6",
+      directions_options: { units: "kilometers", language: "es-ES" },
+    }),
+  });
+  return routeFromTrip(result.trip);
+}
+export function toFeature(route) {
+  const { id, name, description, level, km, seconds, maneuvers, waypoints } =
+    route;
+  return {
+    type: "Feature",
+    id,
+    geometry: route.geometry,
+    properties: {
+      name,
+      description,
+      level,
+      km,
+      seconds,
+      maneuvers,
+      waypoints,
+      ...(route.offlinePackageId && {
+        offlinePackageId: route.offlinePackageId,
+      }),
+    },
+  };
+}
+export function fromFeature(f) {
+  if (
+    !f?.id ||
+    f.geometry?.type !== "LineString" ||
+    !Array.isArray(f.geometry.coordinates) ||
+    f.geometry.coordinates.length < 2 ||
+    !f.geometry.coordinates.every(isPosition)
+  )
+    throw new Error("La ruta guardada tiene una geometría inválida.");
+  const { name, description, level, km, seconds, maneuvers, waypoints } =
+    f.properties;
+  return {
+    id: String(f.id),
+    offlinePackageId: f.properties.offlinePackageId,
+    name,
+    description,
+    level,
+    km,
+    seconds,
+    time: Math.max(1, Math.round(seconds / 60)) + " min",
+    place: "Ruta planificada",
+    geometry: f.geometry,
+    maneuvers: maneuvers || [],
+    waypoints: waypoints || [],
+  };
+}

@@ -34,7 +34,17 @@ export default function Eventos() {
         <Txt tone="white">
           {r.km} km · ↑ {r.gain} m · {r.time}
         </Txt>
-        <Button onPress={() => ask(true)}>Comenzar ruta</Button>
+        <Button
+          onPress={() => {
+            if (r.geometry) ask(true);
+            else {
+              update({ trail: r });
+              router.push("/mapa");
+            }
+          }}
+        >
+          {r.geometry ? "Comenzar ruta" : "Ver ubicación"}
+        </Button>
       </Card>
       <Txt bold size={21}>
         Próximas salidas
@@ -68,7 +78,12 @@ export default function Eventos() {
           </Txt>
           <Button
             onPress={() => {
-              update({ trail: r, tracking: true, visits: [] });
+              update((session) => ({
+                trail: r,
+                activeTrailId: r.id,
+                visitsTrailId: r.id,
+                visits: session.activeTrailId === r.id ? session.visits : [],
+              }));
               ask(false);
               router.push("/mapa");
             }}

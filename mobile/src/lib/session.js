@@ -1,4 +1,7 @@
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useEffect } from "react";
+
+import { savedRoutes, syncRoutes } from "../routing/repository";
+import { localTrails } from "../routing/localTrails";
 
 export const forest = require("../../assets/field/forest.jpg");
 export const volcano = require("../../assets/field/volcano.jpg");
@@ -44,7 +47,17 @@ export const trails = [
     time: "7 h 30",
     photo: volcano,
   },
-];
+].map((trail) => {
+  const { coordinates, offlinePackageId } = localTrails[trail.id];
+  return {
+    ...trail,
+    offlinePackageId,
+    demoGeometry: true,
+    geometry: { type: "LineString", coordinates },
+    waypoints: [coordinates[0], coordinates[coordinates.length - 1]],
+    maneuvers: [],
+  };
+});
 export const badges = [
   {
     name: "Leyenda Andes",
@@ -112,7 +125,9 @@ const initial = {
   equipment: ["Primeros 10K"],
   entries: [],
   visits: [],
-  tracking: false,
+  activeTrailId: null,
+  visitsTrailId: null,
+  accessToken: null,
   plan: null,
   method: null,
   draft: {},
@@ -121,6 +136,33 @@ const initial = {
 const Context = createContext(null);
 export function SessionProvider({ children }) {
   const [data, setData] = useState(initial);
+  useEffect(() => {
+    let active = true;
+    function include(rows) {
+      if (!active || !rows.length) return;
+      setData((prev) => {
+        const all = new Map(prev.routes.map((r) => [r.id, r]));
+        rows.forEach((r) => all.set(r.id, { ...r, photo: forest }));
+        return { ...prev, routes: [...all.values()] };
+      });
+    }
+    async function hydrate() {
+      try {
+        include(await savedRoutes());
+      } catch (e) {
+        console.warn("No se pudo abrir el catálogo local", e.message);
+      }
+      try {
+        include(await syncRoutes());
+      } catch (e) {
+        console.warn("Se conserva la copia local del catálogo", e.message);
+      }
+    }
+    hydrate();
+    return () => {
+      active = false;
+    };
+  }, []);
   const update = (patch) =>
     setData((prev) => ({
       ...prev,

@@ -44,12 +44,13 @@ export default function Explorar() {
             detail={r.place}
           />
           <Txt>
-            {r.km} km · ↑ {r.gain} m · {r.time}
+            {r.km} km{Number.isFinite(r.gain) ? " · ↑ " + r.gain + " m" : ""} ·{" "}
+            {r.time}
           </Txt>
           <Button
             secondary
             onPress={() => {
-              update({ trail: r, visits: [], tracking: false });
+              update({ trail: r });
               router.push("/mapa");
             }}
           >

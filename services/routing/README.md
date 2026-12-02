@@ -9,7 +9,9 @@ Este servicio de desarrollo escucha en 127.0.0.1:4310. Guarda únicamente las ru
 
 ## Paquetes offline
 
-La app genera la región de descarga en el dispositivo por defecto. Las cuatro fichas de muestra incluyen trazados sintéticos. MapLibre descarga el estilo y las teselas al pulsar el botón y conserva su estado en la base nativa. La primera descarga necesita acceso al servidor del mapa. El tamaño y el SHA-256 del catálogo corresponden al descriptor JSON de la región.
+Por defecto, el mapa base viene incluido en la aplicación. «Guardar ruta sin conexión» conserva en SQLite el trazado, las paradas, las indicaciones y el descriptor del paquete. Este flujo funciona incluso en el primer arranque sin red. Las cuatro fichas de muestra incluyen trazados sintéticos.
+
+El mapa base muestra las masas terrestres a escala 1:110 millones. Para obtener detalle de senderos, configura un estilo vectorial en `EXPO_PUBLIC_MAP_STYLE_URL` cuyo proveedor permita descargas offline. En ese modo, MapLibre descarga las teselas de la región y conserva su estado en la base nativa. El tamaño y SHA-256 del catálogo corresponden al descriptor. [Cartografía de Natural Earth](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson) · [Dominio público](https://www.naturalearthdata.com/about/terms-of-use/)
 
 Para probar el contrato HTTP en Android, ejecuta `npm run offline:serve` desde `mobile`, conecta el dispositivo con `adb reverse tcp:4311 tcp:4311` y configura `EXPO_PUBLIC_OFFLINE_API_URL=http://127.0.0.1:4311/api` en `mobile/.env.local`. Reinicia Metro. El script sirve el listado paginado, los metadatos por UUID y los descriptores de las mismas cuatro regiones que usa la app localmente.
 

@@ -1,117 +1,156 @@
 import { useState } from "react";
-import { router } from "expo-router";
 import { Switch } from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
 import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../lib/ui";
 import { useSession, forest } from "../lib/session";
+import RouteMap from "../routing/RouteMap";
+import { calculate, api, isPosition } from "../routing/route";
+import { saveRoute } from "../routing/repository";
 
-import Terrain from "../lib/Terrain";
 export default function NuevaRuta() {
-  const { update } = useSession(),
-    [points, draw] = useState([]),
+  const { update } = useSession();
+  const params = useLocalSearchParams();
+  const fromMap = params.from === "mapa";
+  const center = [Number(params.lon), Number(params.lat)];
+  const [points, setPoints] = useState([]),
+    [result, setResult] = useState(null),
     [name, setName] = useState(""),
     [description, describe] = useState(""),
-    [km, distance] = useState(""),
-    [time, duration] = useState(""),
     [level, setLevel] = useState("Moderado"),
-    [visible, publish] = useState(true),
-    [modal, open] = useState(""),
-    [error, fail] = useState("");
-  function save() {
-    if (
-      points.length < 2 ||
-      !name.trim() ||
-      !(Number(km) > 0) ||
-      !Number.isFinite(Number(km)) ||
-      !time.trim()
-    ) {
-      fail("Marca al menos dos puntos e indica nombre, distancia y duración.");
-      return;
+    [shared, share] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, fail] = useState(""),
+    [dialog, open] = useState("");
+  const [id] = useState(
+    () =>
+      "ruta-" +
+      Date.now().toString(36) +
+      "-" +
+      Math.random().toString(36).slice(2),
+  );
+  function edit(next) {
+    if (busy) return;
+    setPoints(next);
+    setResult(null);
+    fail("");
+  }
+  async function preview() {
+    setBusy(true);
+    fail("");
+    try {
+      setResult(await calculate(points));
+    } catch (e) {
+      fail(e.message);
+    } finally {
+      setBusy(false);
     }
-    const r = {
-      id: "ruta-" + Date.now(),
-      name: name.trim(),
-      description,
-      place: "Ruta del organizador",
-      photo: forest,
-      km: Number(km),
-      gain: 0,
-      time,
-      level,
-      points,
-      public: visible,
-    };
-    update((p) => ({ routes: [r, ...p.routes], raidTrail: r }));
-    router.dismissTo("/crear-raid");
+  }
+  async function save() {
+    if (!result || !name.trim()) return;
+    setBusy(true);
+    fail("");
+    try {
+      const r = {
+        ...result,
+        id,
+        name: name.trim(),
+        description,
+        level,
+        waypoints: points,
+        place: "Ruta planificada",
+        time: Math.max(1, Math.round(result.seconds / 60)) + " min",
+        photo: forest,
+      };
+      await saveRoute(r, shared);
+      update((p) => ({
+        routes: [r, ...p.routes.filter((t) => t.id !== r.id)],
+        ...(fromMap
+          ? { trail: r }
+          : { raidTrail: r }),
+      }));
+      router.dismissTo(fromMap ? "/mapa" : "/crear-raid");
+    } catch (e) {
+      fail(e.message);
+    } finally {
+      setBusy(false);
+    }
   }
   return (
     <Page
       title="Nueva ruta"
-      kicker="Trazado manual"
+      kicker="Planificar a pie"
       tabsVisible={false}
-      onBack={() => open("Salir sin guardar")}
+      onBack={() => {
+        if (!busy) open("Salir sin guardar");
+      }}
     >
-      <Txt>Toca el mapa esquemático para dibujar el recorrido de prueba.</Txt>
-      <Terrain points={points} onAdd={(p) => draw((old) => [...old, p])} />
-      <Txt bold>{points.length} puntos marcados</Txt>
+      <Txt>Selecciona el origen, las paradas y el destino en orden.</Txt>
+      <RouteMap
+        center={isPosition(center) ? center : undefined}
+        points={points}
+        geometry={result?.geometry}
+        onAdd={(p) => edit([...points, p])}
+      />
       <Row>
         <Button
           secondary
-          disabled={!points.length}
-          onPress={() => draw(points.slice(0, -1))}
+          disabled={busy || !points.length}
+          onPress={() => edit(points.slice(0, -1))}
         >
           Deshacer punto
         </Button>
         <Button
           secondary
-          disabled={!points.length}
+          disabled={busy || !points.length}
           onPress={() => open("Limpiar trazado")}
         >
           Limpiar trazado
         </Button>
       </Row>
+      <Button disabled={busy || points.length < 2} onPress={preview}>
+        Calcular ruta a pie
+      </Button>
+      {result && (
+        <Card>
+          <Txt bold>
+            {result.km.toFixed(2)} km · {Math.round(result.seconds / 60)} min
+          </Txt>
+          {result.maneuvers.map((m, i) => (
+            <Txt key={i}>
+              {i + 1}. {m}
+            </Txt>
+          ))}
+        </Card>
+      )}
       <Card>
         <Field label="Nombre de la ruta" value={name} onChangeText={setName} />
         <Field
           label="Descripción"
-          multiline
           value={description}
           onChangeText={describe}
-        />
-        <Field
-          label="Distancia (km)"
-          keyboardType="decimal-pad"
-          value={km}
-          onChangeText={(v) => distance(v.replace(",", "."))}
-        />
-        <Field
-          label="Tiempo estimado"
-          placeholder="5 h 45 min"
-          value={time}
-          onChangeText={duration}
         />
         <Chips
           items={["Fácil", "Moderado", "Difícil"]}
           value={level}
           onChange={setLevel}
         />
-        <Row>
-          <Switch value={visible} onValueChange={publish} />
-          <Txt>Ruta pública en el catálogo</Txt>
-        </Row>
+        {!!api && (
+          <Row>
+            <Switch value={shared} onValueChange={share} />
+            <Txt>Compartir en el catálogo del servidor</Txt>
+          </Row>
+        )}
       </Card>
       {!!error && <Txt>{error}</Txt>}
-      <Button onPress={save}>Guardar y usar en el raid</Button>
-      {!!modal && (
-        <Sheet title={modal} onClose={() => open("")}>
-          <Txt>
-            {modal === "Limpiar trazado"
-              ? "Se borrarán los puntos marcados."
-              : "Se perderán los cambios de esta ruta."}
-          </Txt>
+      <Button disabled={busy || !result || !name.trim()} onPress={save}>
+        Guardar y usar en el raid
+      </Button>
+      {!!dialog && (
+        <Sheet title={dialog} onClose={() => open("")}>
           <Button
             onPress={() => {
-              if (modal === "Limpiar trazado") draw([]);
-              else router.dismissTo("/seleccionar-ruta");
+              if (dialog === "Limpiar trazado") edit([]);
+              else router.dismissTo(fromMap ? "/mapa" : "/seleccionar-ruta");
               open("");
             }}
           >

@@ -51,7 +51,7 @@ export default function Dorsal() {
           {!!error && <Txt>{error}</Txt>}
           <Button
             onPress={() => {
-              update({ trail: event.trail, tracking: false, visits: [] });
+              update({ trail: event.trail });
               router.push("/mapa");
             }}
           >
