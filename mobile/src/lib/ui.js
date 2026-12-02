@@ -12,7 +12,7 @@ import {
   StyleSheet,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, usePathname } from "expo-router";
+import { router, usePathname, useCanGoBack } from "expo-router";
 export const color = {
   ink: "#18352e",
   muted: "#556b64",
@@ -139,7 +139,10 @@ export function Hero({ source, tag, title, detail }) {
     <View style={s.hero}>
       <Image
         source={source}
-        style={[StyleSheet.absoluteFillObject, { width: "100%", height: "100%" }]}
+        style={[
+          StyleSheet.absoluteFillObject,
+          { width: "100%", height: "100%" },
+        ]}
         resizeMode="cover"
       />
       <View style={s.overlay}>
@@ -186,8 +189,16 @@ const tabs = [
   ["/insignias", "✦", "Insignias"],
   ["/perfil", "◎", "Perfil"],
 ];
-export function Page({ title, kicker, children, tabsVisible = true, onBack }) {
+export function Page({
+  title,
+  kicker,
+  children,
+  tabsVisible = true,
+  scrollEnabled = true,
+  onBack,
+}) {
   const path = usePathname();
+  const canGoBack = useCanGoBack();
   return (
     <SafeAreaView style={s.page}>
       <KeyboardAvoidingView
@@ -195,7 +206,7 @@ export function Page({ title, kicker, children, tabsVisible = true, onBack }) {
         style={{ flex: 1 }}
       >
         <View style={s.header}>
-          {(onBack || router.canGoBack()) && (
+          {(onBack || canGoBack) && (
             <Pressable
               accessibilityLabel="Volver"
               accessibilityRole="button"
@@ -213,6 +224,7 @@ export function Page({ title, kicker, children, tabsVisible = true, onBack }) {
         </View>
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          scrollEnabled={scrollEnabled}
           contentContainerStyle={s.body}
         >
           {kicker && (

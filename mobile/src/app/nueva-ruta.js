@@ -64,9 +64,7 @@ export default function NuevaRuta() {
       await saveRoute(r, shared);
       update((p) => ({
         routes: [r, ...p.routes.filter((t) => t.id !== r.id)],
-        ...(fromMap
-          ? { trail: r }
-          : { raidTrail: r }),
+        ...(fromMap ? { trail: r } : { raidTrail: r }),
       }));
       router.dismissTo(fromMap ? "/mapa" : "/crear-raid");
     } catch (e) {
@@ -75,8 +73,10 @@ export default function NuevaRuta() {
       setBusy(false);
     }
   }
+  const [mapTouched, setMapTouched] = useState(false);
   return (
     <Page
+      scrollEnabled={!mapTouched}
       title="Nueva ruta"
       kicker="Planificar a pie"
       tabsVisible={false}
@@ -86,6 +86,7 @@ export default function NuevaRuta() {
     >
       <Txt>Selecciona el origen, las paradas y el destino en orden.</Txt>
       <RouteMap
+        onMapTouch={setMapTouched}
         center={isPosition(center) ? center : undefined}
         points={points}
         geometry={result?.geometry}

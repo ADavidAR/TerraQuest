@@ -7,6 +7,14 @@ export const tileStyle =
 const base = {
   version: 8,
   sources: {
+    topography: {
+      type: "raster",
+      tiles: ["https://a.tile.opentopomap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 17,
+      attribution:
+        "© OpenStreetMap contributors · SRTM · OpenTopoMap (CC BY-SA 3.0)",
+    },
     world: {
       type: "geojson",
       data: require("../../assets/field/natural-earth-land-110m.json"),
@@ -25,6 +33,7 @@ const base = {
       source: "world",
       paint: { "fill-color": "#dbe5d5", "fill-outline-color": "#91aa91" },
     },
+    { id: "topography", type: "raster", source: "topography" },
   ],
 };
 

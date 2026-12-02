@@ -17,15 +17,21 @@ export default function Mapa() {
     [confirm, ask] = useState(false);
   const points = trail.waypoints || [];
   const tracking = activeTrailId === trail.id;
+  const [mapTouched, setMapTouched] = useState(false);
   return (
-    <Page title={trail.name} kicker="Mapa de expedición">
+    <Page
+      scrollEnabled={!mapTouched}
+      title={trail.name}
+      kicker="Mapa de expedición"
+    >
       <Card blue>
         <Txt bold>
           {trail.km} km · {trail.time}
         </Txt>
-        {trail.demoGeometry && <Txt>Trazado de demostración</Txt>}
+        {trail.demoGeometry && <Txt>Recorrido orientativo</Txt>}
       </Card>
       <RouteMap
+        onMapTouch={setMapTouched}
         key={trail.id}
         geometry={trail.geometry}
         active={tracking}
@@ -63,8 +69,8 @@ export default function Mapa() {
         <Card>
           {!trail.geometry && (
             <Txt>
-              Esta ficha de muestra tiene ubicación de referencia. Crea un
-              recorrido para obtener su trazado e indicaciones.
+              Esta ruta tiene una ubicación de referencia. Crea un recorrido
+              para obtener su trazado e indicaciones.
             </Txt>
           )}
           <Button

@@ -4,20 +4,33 @@ import {
   GeoJSONSource,
   Layer,
   Marker,
+  ImageSource,
 } from "@maplibre/maplibre-react-native";
-import { Text } from "react-native";
+import { useRef } from "react";
+import { sheets } from "./topographicSheets";
+import { Text, View, Pressable } from "react-native";
 import { bounds } from "./route";
-import { mapStyle } from "./mapStyle.native";
+import { mapStyle, tileStyle } from "./mapStyle.native";
 import RouteLocation from "./RouteLocation.native";
 
 export default function RouteMap({
   geometry,
   active = false,
+  onMapTouch,
   points = [],
   onAdd,
   onPoint,
   center = [-88.68, 14.55],
 }) {
+  const map = useRef(null),
+    camera = useRef(null);
+  async function zoom(step) {
+    const current = await map.current?.getZoom();
+    if (Number.isFinite(current))
+      camera.current?.zoomTo(Math.min(20, Math.max(1, current + step)), {
+        duration: 180,
+      });
+  }
   const initial = geometry
     ? {
         bounds: bounds(geometry.coordinates),
@@ -25,43 +38,103 @@ export default function RouteMap({
       }
     : { center, zoom: 11 };
   return (
-    <VectorMap
-      style={{ height: 310 }}
-      mapStyle={mapStyle}
-      onPress={onAdd ? (e) => onAdd(e.nativeEvent.lngLat) : undefined}
-    >
-      <Camera initialViewState={initial} />
-      {geometry && (
-        <GeoJSONSource
-          id="trail"
-          data={{ type: "Feature", properties: {}, geometry }}
+    <View>
+      <View
+        onTouchStart={() => onMapTouch?.(true)}
+        onTouchEnd={(e) => {
+          if (!e.nativeEvent.touches.length) onMapTouch?.(false);
+        }}
+        onTouchCancel={() => onMapTouch?.(false)}
+      >
+        <VectorMap
+          ref={map}
+          dragPan
+          touchZoom
+          doubleTapZoom
+          style={{ height: 360 }}
+          mapStyle={mapStyle}
+          onPress={onAdd ? (e) => onAdd(e.nativeEvent.lngLat) : undefined}
         >
-          <Layer
-            id="trail-line"
-            type="line"
-            paint={{ "line-color": "#a14c0c", "line-width": 5 }}
-          />
-        </GeoJSONSource>
-      )}
-      {points.map((p, i) => (
-        <Marker
-          key={i}
-          lngLat={p}
-          onPress={onPoint ? () => onPoint(i) : undefined}
-        >
-          <Text
+          <Camera ref={camera} initialViewState={initial} />
+          {!tileStyle &&
+            sheets.map((sheet) => (
+              <ImageSource
+                key={sheet.id}
+                id={"sheet-" + sheet.id}
+                url={sheet.image}
+                coordinates={sheet.coordinates}
+              >
+                <Layer
+                  id={"relief-" + sheet.id}
+                  type="raster"
+                  beforeId="topography"
+                />
+              </ImageSource>
+            ))}
+          {geometry && (
+            <GeoJSONSource
+              id="trail"
+              data={{ type: "Feature", properties: {}, geometry }}
+            >
+              <Layer
+                id="trail-line"
+                type="line"
+                paint={{ "line-color": "#a14c0c", "line-width": 5 }}
+              />
+            </GeoJSONSource>
+          )}
+          {points.map((p, i) => (
+            <Marker
+              key={i}
+              lngLat={p}
+              onPress={onPoint ? () => onPoint(i) : undefined}
+            >
+              <Text
+                style={{
+                  color: "white",
+                  backgroundColor: "#254c40",
+                  padding: 5,
+                  borderRadius: 10,
+                }}
+              >
+                {i + 1}
+              </Text>
+            </Marker>
+          ))}
+          {active && geometry && <RouteLocation geometry={geometry} />}
+        </VectorMap>
+      </View>
+      <View style={{ position: "absolute", top: 8, right: 8, gap: 3 }}>
+        {[1, -1].map((step) => (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={step === 1 ? "Acercar mapa" : "Alejar mapa"}
+            key={step}
+            onPress={() => zoom(step)}
             style={{
-              color: "white",
-              backgroundColor: "#254c40",
-              padding: 5,
-              borderRadius: 10,
+              backgroundColor: "white",
+              borderRadius: 6,
+              width: 44,
+              height: 44,
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
-            {i + 1}
-          </Text>
-        </Marker>
-      ))}
-      {active && geometry && <RouteLocation geometry={geometry} />}
-    </VectorMap>
+            <Text style={{ fontSize: 24, color: "#254c40" }}>
+              {step === 1 ? "+" : "−"}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={{ color: "#254c40", marginTop: 4 }}>
+        ━ Recorrido · ① Parada · ● Ubicación actual
+      </Text>
+      {!tileStyle && (
+        <Text style={{ fontSize: 11 }}>
+          Curvas de nivel en metros · © OpenTopoMap (CC BY-SA 3.0),
+          OpenStreetMap, SRTM
+        </Text>
+      )}
+    </View>
   );
 }
