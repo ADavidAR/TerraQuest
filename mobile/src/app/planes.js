@@ -11,7 +11,7 @@ export default function Planes() {
   const { plan, method, update } = useSession(),
     [selected, choose] = useState(plan || "Fuji"),
     [modal, open] = useState(""),
-    [choice, setChoice] = useState(method || "Cuenta de prueba");
+    [choice, setChoice] = useState(method || "Cuenta personal");
   const current = plans.find((p) => p[0] === selected);
   return (
     <Page title="Planes de organizador" kicker="Suscripción y facturación">
@@ -65,7 +65,7 @@ export default function Planes() {
           {modal === "Método de cobro" ? (
             <>
               <Chips
-                items={["Cuenta de prueba", "Proveedor de prueba"]}
+                items={["Cuenta personal", "Proveedor externo"]}
                 value={choice}
                 onChange={setChoice}
               />
@@ -82,7 +82,7 @@ export default function Planes() {
             <>
               <Txt>
                 Plan {selected} · {money(current[1])} USD al mes. La selección
-                es de prueba y no genera cargos.
+                no genera cargos.
               </Txt>
               <Button
                 onPress={() => {
@@ -90,7 +90,7 @@ export default function Planes() {
                   open("");
                 }}
               >
-                Confirmar plan de prueba
+                Confirmar plan
               </Button>
             </>
           )}

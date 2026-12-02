@@ -14,6 +14,8 @@ import {
 } from "../lib/ui";
 import { useSession, forest } from "../lib/session";
 
+import { signIn } from "../lib/localAccounts";
+
 export default function Login() {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
@@ -22,15 +24,19 @@ export default function Login() {
     [modal, setModal] = useState(""),
     [error, fail] = useState("");
   const { update } = useSession();
-  function enter() {
+  async function enter() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password || !accepted) {
       fail(
-        "Introduce un correo válido, una contraseña de prueba y acepta los protocolos.",
+        "Introduce un correo válido, tu contraseña y acepta los protocolos.",
       );
       return;
     }
-    update((s) => ({ profile: { ...s.profile, alias: email.split("@")[0] } }));
-    router.replace("/explorar");
+    try {
+      update({ signedIn: true, profile: await signIn(email, password) });
+    } catch (e) {
+      fail(e.message);
+      return;
+    }
   }
   return (
     <Page
@@ -40,7 +46,6 @@ export default function Login() {
     >
       <Hero source={forest} tag="TERRAQUEST" title="Credencial de campo" />
       <Card>
-        <Txt>Modo de demostración. Usa datos de prueba.</Txt>
         <Field
           label="Correo electrónico"
           keyboardType="email-address"
@@ -49,7 +54,7 @@ export default function Login() {
           onChangeText={setEmail}
         />
         <Field
-          label="Contraseña de prueba"
+          label="Contraseña"
           secureTextEntry={!visible}
           value={password}
           onChangeText={setPassword}

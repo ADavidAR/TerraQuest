@@ -5,7 +5,7 @@ import { useSession, money } from "../lib/session";
 
 export default function Pago() {
   const { event, entries, update } = useSession(),
-    [method, set] = useState("Tarjeta de prueba"),
+    [method, set] = useState("Tarjeta"),
     [leave, ask] = useState(false);
   function confirm() {
     update((prev) => {
@@ -45,13 +45,13 @@ export default function Pago() {
         <Card>
           <Txt bold>Selecciona tu método</Txt>
           <Chips
-            items={["Tarjeta de prueba", "Transferencia de prueba"]}
+            items={["Tarjeta", "Transferencia"]}
             value={method}
             onChange={set}
           />
         </Card>
       )}
-      <Txt>Inscripción de demostración. No se realizará ningún cargo.</Txt>
+      <Txt>Esta inscripción no realiza cargos.</Txt>
       <Button onPress={confirm}>
         {entries.some((e) => e.id === event.id)
           ? "Ver dorsal"

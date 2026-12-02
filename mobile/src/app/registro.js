@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { router } from "expo-router";
+
 import { Page, Card, Txt, Button, Chips, Field } from "../lib/ui";
 import { useSession } from "../lib/session";
+
+import { register } from "../lib/localAccounts";
 
 export default function Registro() {
   const { update } = useSession(),
@@ -15,7 +17,7 @@ export default function Registro() {
     }),
     [error, fail] = useState("");
   const change = (key, value) => set({ ...form, [key]: value });
-  function save() {
+  async function save() {
     if (
       !form.name.trim() ||
       !form.alias.trim() ||
@@ -23,18 +25,24 @@ export default function Registro() {
       form.password.length < 8
     ) {
       fail(
-        "Completa nombre, alias, correo y una contraseña de prueba de al menos 8 caracteres.",
+        "Completa nombre, alias, correo y una contraseña de al menos 8 caracteres.",
       );
       return;
     }
     const { name, alias, country, specialty } = form;
-    update({ profile: { name, alias, country, specialty } });
-    router.replace("/explorar");
+    const profile = { name, alias, country, specialty };
+    try {
+      await register(form.email, form.password, profile);
+    } catch (e) {
+      fail(e.message);
+      return;
+    }
+    update({ signedIn: true, profile });
   }
   return (
     <Page
       title="Crear cuenta de explorador"
-      kicker="Registro local de prueba"
+      kicker="Registro"
       tabsVisible={false}
     >
       <Card>
@@ -42,7 +50,7 @@ export default function Registro() {
           ["name", "Nombre completo"],
           ["alias", "Alias de explorador"],
           ["email", "Correo electrónico"],
-          ["password", "Contraseña de prueba"],
+          ["password", "Contraseña"],
         ].map(([k, l]) => (
           <Field
             key={k}

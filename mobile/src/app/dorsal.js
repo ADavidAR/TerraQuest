@@ -31,7 +31,7 @@ export default function Dorsal() {
             </Txt>
             <Txt>@{profile.alias}</Txt>
             <Card dark>
-              <Txt tone="white">DORSAL DE DEMOSTRACIÓN</Txt>
+              <Txt tone="white">DORSAL DE EXPEDICIÓN</Txt>
               <Txt tone="white" bold size={42}>
                 {ticket.bib}
               </Txt>
