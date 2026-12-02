@@ -317,6 +317,7 @@ CREATE TABLE dispositivo_sync (
 
 CREATE TABLE paquete_offline (
     id_paquete        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_ruta           UUID REFERENCES ruta (id_ruta),
     version           VARCHAR NOT NULL,
     tipo              VARCHAR NOT NULL,
     url_descarga      TEXT    NOT NULL,
@@ -324,6 +325,9 @@ CREATE TABLE paquete_offline (
     checksum          VARCHAR NOT NULL,
     fecha_generacion  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE UNIQUE INDEX idx_paquete_offline_ruta_tipo_version
+    ON paquete_offline (id_ruta, tipo, version) WHERE id_ruta IS NOT NULL;
 
 CREATE INDEX idx_pais_geometria                ON pais        USING GIST (geometria);
 CREATE INDEX idx_ruta_geometria                ON ruta        USING GIST (geometria);
