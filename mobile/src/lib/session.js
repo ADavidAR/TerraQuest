@@ -47,6 +47,24 @@ export const trails = [
     time: "7 h 30",
     photo: volcano,
   },
+  {
+    id: "picacho",
+    name: "Sendero del mirador de El Picacho",
+    place: "Parque Naciones Unidas El Picacho · Tegucigalpa",
+    km: 0.41,
+    level: "Fácil",
+    time: "15–20 min",
+    photo: forest,
+  },
+  {
+    id: "unah",
+    name: "Paseo por Ciudad Universitaria UNAH",
+    place: "Ciudad Universitaria José Trinidad Reyes · Tegucigalpa",
+    km: 0.36,
+    level: "Fácil",
+    time: "10–15 min",
+    photo: forest,
+  },
 ].map((trail) => {
   const { coordinates, offlinePackageId } = localTrails[trail.id];
   return {
