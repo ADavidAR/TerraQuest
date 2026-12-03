@@ -127,7 +127,7 @@ export default function RouteMap({
         ))}
       </View>
       <Text style={{ color: "#254c40", marginTop: 4 }}>
-        ━ Recorrido · ① Parada · ● Ubicación actual
+        ━ Recorrido · ① Parada · <Text style={{ color: "#075bd5" }}>●</Text> Ubicación actual
       </Text>
       {!tileStyle && (
         <Text style={{ fontSize: 11 }}>

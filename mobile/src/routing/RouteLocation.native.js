@@ -68,11 +68,21 @@ export default function RouteLocation({ geometry }) {
       data={{ type: "Point", coordinates: position }}
     >
       <Layer
+        id="ubicacion-halo"
+        type="circle"
+        paint={{
+          "circle-radius": 18,
+          "circle-color": "rgba(18, 100, 225, 0.22)",
+          "circle-stroke-width": 1,
+          "circle-stroke-color": "rgba(7, 70, 150, 0.55)",
+        }}
+      />
+      <Layer
         id="ubicacion-actual"
         type="circle"
         paint={{
-          "circle-radius": 8,
-          "circle-color": "#1879cf",
+          "circle-radius": 10,
+          "circle-color": "#075bd5",
           "circle-stroke-width": 3,
           "circle-stroke-color": "#ffffff",
         }}
