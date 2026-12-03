@@ -4,11 +4,14 @@ import { View, Image } from "react-native";
 import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../lib/ui";
 import { useSession, badges, portrait } from "../lib/session";
 
+import { expeditionStats } from "../lib/missions";
+
 export default function Perfil() {
-  const { profile, equipment, entries, update } = useSession(),
+  const { profile, equipment, entries, update, completions } = useSession(),
     [modal, open] = useState(""),
     [alias, edit] = useState(profile.alias),
     [specialty, setSpecialty] = useState(profile.specialty);
+  const stats = expeditionStats(completions);
   return (
     <Page title="Perfil del explorador" kicker="Credencial de campo">
       <Card blue>
@@ -26,7 +29,9 @@ export default function Perfil() {
             </Txt>
           </View>
         </Row>
-        <Txt>Nivel 24 · 8,450 / 10,000 XP</Txt>
+        <Txt>Expediciones completadas · {stats.count}</Txt>
+        <Txt>Rutas diferentes · {stats.distinct}</Txt>
+        <Txt>Distancia en rutas completadas · {stats.km.toFixed(2)} km</Txt>
         <Button
           secondary
           onPress={() => {

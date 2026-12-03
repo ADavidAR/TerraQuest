@@ -1,95 +1,62 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Chips, Sheet, color } from "../lib/ui";
+import { Page, Card, Txt, Chips } from "../lib/ui";
 import { useSession } from "../lib/session";
+import { expeditionStats, missions } from "../lib/missions";
 
-const challenges = [
-  [
-    "Rutina isométrica de core",
-    "Fácil",
-    "Completa una sesión de 15 minutos.",
-    120,
-  ],
-  [
-    "Dorsiflexión y propiocepción",
-    "Moderado",
-    "Practica el equilibrio y la movilidad durante 10 minutos.",
-    80,
-  ],
-  [
-    "Carga táctica de hidratación",
-    "Difícil",
-    "Completa una caminata de 20 minutos con tu mochila.",
-    95,
-  ],
-];
 export default function Misiones() {
-  const { mission, update } = useSession(),
-    [level, setLevel] = useState("Todas"),
-    [modal, open] = useState(null);
+  const { completions } = useSession();
+  const [filter, setFilter] = useState("Todas");
+  const goals = missions(expeditionStats(completions));
+  const completed = goals.filter((goal) => goal.value >= goal.target).length;
   return (
     <Page title="Centro de misiones" kicker="Desafíos del explorador">
       <Chips
         items={["Desafíos", "Raids de gremio"]}
         value="Desafíos"
-        onChange={(v) => v === "Raids de gremio" && router.push("/catalogo")}
+        onChange={(value) =>
+          value === "Raids de gremio" && router.push("/catalogo")
+        }
       />
       <Card dark>
-        <Txt bold size={21} tone="white">
-          {mission || "Preparación de montaña"}
+        <Txt bold tone="white">
+          {completed} de {goals.length} misiones completadas
         </Txt>
         <Txt tone="white">
-          {mission
-            ? "Desafío en curso"
-            : "Elige un objetivo para tu próxima salida."}
+          Tu progreso se actualiza al finalizar cada expedición.
         </Txt>
       </Card>
-      <Button secondary onPress={() => open("Filtros")}>
-        Dificultad · {level}
-      </Button>
-      {challenges
-        .filter((x) => level === "Todas" || x[1] === level)
-        .map((c) => (
-          <Card key={c[0]}>
-            <Txt tone={color.orange} bold>
-              {c[1]} · +{c[3]} XP
+      <Chips
+        items={["Todas", "Pendientes", "Completadas"]}
+        value={filter}
+        onChange={setFilter}
+      />
+      {goals.map(({ name, goal, target, value, unit = "" }) => {
+        const done = value >= target;
+        if (
+          (filter === "Completadas" && !done) ||
+          (filter === "Pendientes" && done)
+        )
+          return null;
+        return (
+          <Card key={name}>
+            <Txt bold size={20}>
+              {name}
             </Txt>
-            <Txt size={20} bold>
-              {c[0]}
+            <Txt>{goal}</Txt>
+            <Txt>
+              {done ? "✓ Completada" : "Pendiente"} ·{" "}
+              {Number(Math.min(target, value).toFixed(3))} / {target}
+              {unit}
             </Txt>
-            <Txt>{c[2]}</Txt>
-            <Button secondary onPress={() => open(c)}>
-              Ver actividad
-            </Button>
           </Card>
-        ))}
-      {modal && (
-        <Sheet
-          title={modal === "Filtros" ? "Filtrar desafíos" : modal[0]}
-          onClose={() => open(null)}
-        >
-          {modal === "Filtros" ? (
-            <Chips
-              items={["Todas", "Fácil", "Moderado", "Difícil"]}
-              value={level}
-              onChange={setLevel}
-            />
-          ) : (
-            <>
-              <Txt>{modal[2]}</Txt>
-              <Button
-                onPress={() => {
-                  update({ mission: mission === modal[0] ? null : modal[0] });
-                  open(null);
-                }}
-              >
-                {mission === modal[0]
-                  ? "Terminar actividad"
-                  : "Comenzar actividad"}
-              </Button>
-            </>
-          )}
-        </Sheet>
+        );
+      })}
+      {filter === "Completadas" && !completed && (
+        <Txt>Aún no has completado misiones.</Txt>
+      )}
+      {filter === "Pendientes" && completed === goals.length && (
+        <Txt>Has completado todas las misiones.</Txt>
       )}
     </Page>
   );

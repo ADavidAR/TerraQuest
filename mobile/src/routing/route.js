@@ -1,6 +1,8 @@
 import polyline from "@mapbox/polyline";
 
-const engine = process.env.EXPO_PUBLIC_VALHALLA_URL?.replace(/\/+$/, "");
+const engine =
+  process.env.EXPO_PUBLIC_VALHALLA_URL?.replace(/\/+$/, "") ||
+  "https://valhalla1.openstreetmap.de";
 export const api = process.env.EXPO_PUBLIC_ROUTE_API_URL?.replace(/\/+$/, "");
 
 export function isPosition(p) {
@@ -49,13 +51,16 @@ export function routeFromTrip(trip) {
   )
     throw new Error("Valhalla no devolvió un recorrido válido.");
   const coordinates = [],
-    maneuvers = [];
+    maneuvers = [],
+    waypoints = [];
   for (const leg of trip.legs) {
     if (typeof leg.shape !== "string")
       throw new Error("Falta la geometría de un tramo.");
     const part = polyline.decode(leg.shape, 6).map(([lat, lon]) => [lon, lat]);
     if (part.length < 2 || !part.every(isPosition))
       throw new Error("Geometría inválida.");
+    if (!waypoints.length) waypoints.push(part[0]);
+    waypoints.push(part[part.length - 1]);
     const last = coordinates[coordinates.length - 1];
     if (last && last[0] === part[0][0] && last[1] === part[0][1]) part.shift();
     for (const position of part) coordinates.push(position);
@@ -64,16 +69,13 @@ export function routeFromTrip(trip) {
   }
   return {
     geometry: { type: "LineString", coordinates },
+    waypoints,
     km: trip.summary.length,
     seconds: trip.summary.time,
     maneuvers,
   };
 }
 export async function calculate(points) {
-  if (!engine)
-    throw new Error(
-      "Configura EXPO_PUBLIC_VALHALLA_URL para calcular el sendero.",
-    );
   if (points.length < 2 || !points.every(isPosition))
     throw new Error("Selecciona origen y destino en el mapa.");
   const result = await request(engine + "/route", {
@@ -86,7 +88,23 @@ export async function calculate(points) {
       directions_options: { units: "kilometers", language: "es-ES" },
     }),
   });
-  return routeFromTrip(result.trip);
+  const route = routeFromTrip(result.trip);
+  if (!route.km || route.waypoints.length !== points.length)
+    throw new Error(
+      "Selecciona puntos distintos conectados por caminos peatonales.",
+    );
+  points.forEach(([lon, lat], index) => {
+    const [x, y] = route.waypoints[index];
+    const east =
+      (((x - lon + 540) % 360) - 180) * Math.cos((lat * Math.PI) / 180);
+    if (Math.hypot(east, y - lat) * 111195 > 100)
+      throw new Error(
+        "Mueve el punto " +
+          (index + 1) +
+          " a menos de 100 m de un camino peatonal conectado.",
+      );
+  });
+  return route;
 }
 export function toFeature(route) {
   const { id, name, description, level, km, seconds, maneuvers, waypoints } =

@@ -37,7 +37,7 @@ export function storePackage(route, descriptor) {
     [
       {
         ...toFeature(route),
-        bundled: !!route.demoGeometry,
+        bundled: !!route.bundled,
         offlinePackage: descriptor,
       },
     ],

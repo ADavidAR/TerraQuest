@@ -11,13 +11,36 @@ const centers = {
   acatenango: [-90.88, 14.5],
 };
 export default function Mapa() {
-  const { trail, activeTrailId, visitsTrailId, visits, update, accessToken } =
-      useSession(),
+  const {
+      trail,
+      activeTrailId,
+      visitsTrailId,
+      visits,
+      update,
+      accessToken,
+      finishExpedition,
+    } = useSession(),
     [point, select] = useState(null),
     [confirm, ask] = useState(false);
+  const [mapTouched, setMapTouched] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
+  if (!trail)
+    return (
+      <Page title="Mapa de expedición">
+        <Card>
+          <Txt bold size={21}>
+            Elige tu próxima ruta
+          </Txt>
+          <Txt>Busca un sendero para ver el mapa y sus paradas.</Txt>
+          <Button onPress={() => router.push("/explorar")}>
+            Buscar una ruta
+          </Button>
+        </Card>
+      </Page>
+    );
   const points = trail.waypoints || [];
   const tracking = activeTrailId === trail.id;
-  const [mapTouched, setMapTouched] = useState(false);
   return (
     <Page
       scrollEnabled={!mapTouched}
@@ -28,7 +51,7 @@ export default function Mapa() {
         <Txt bold>
           {trail.km} km · {trail.time}
         </Txt>
-        {trail.demoGeometry && <Txt>Recorrido orientativo</Txt>}
+        {trail.bundled && <Txt>Camino peatonal · © OpenStreetMap</Txt>}
       </Card>
       <RouteMap
         onMapTouch={setMapTouched}
@@ -65,7 +88,7 @@ export default function Mapa() {
           </Button>
         </>
       ) : null}
-      {(!trail.geometry || trail.demoGeometry) && (
+      {(!trail.geometry || trail.bundled) && (
         <Card>
           {!trail.geometry && (
             <Txt>
@@ -75,7 +98,8 @@ export default function Mapa() {
           )}
           <Button
             onPress={() => {
-              const [lon, lat] = centers[trail.id] || centers.celaque;
+              const [lon, lat] =
+                points[0] || centers[trail.id] || centers.celaque;
               router.push({
                 pathname: "/nueva-ruta",
                 params: { from: "mapa", lon, lat },
@@ -106,18 +130,28 @@ export default function Mapa() {
           onClose={() => ask(false)}
         >
           <Txt>{trail.name}</Txt>
+          {!!saveError && <Txt>{saveError}</Txt>}
           <Button
-            onPress={() => {
-              update(
-                tracking
-                  ? { activeTrailId: null }
-                  : {
-                      activeTrailId: trail.id,
-                      visitsTrailId: trail.id,
-                      visits: [],
-                    },
-              );
-              ask(false);
+            disabled={saving}
+            onPress={async () => {
+              setSaving(true);
+              setSaveError("");
+              try {
+                if (tracking) await finishExpedition(trail);
+                else
+                  update({
+                    activeTrailId: trail.id,
+                    visitsTrailId: trail.id,
+                    visits: [],
+                  });
+                ask(false);
+              } catch {
+                setSaveError(
+                  "No se pudo guardar la expedición. Vuelve a intentarlo.",
+                );
+              } finally {
+                setSaving(false);
+              }
             }}
           >
             Confirmar

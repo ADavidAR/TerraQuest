@@ -12,8 +12,8 @@ function Navigation() {
       </Stack.Protected>
       <Stack.Protected guard={!!signedIn}>
         {[
-          "explorar",
           "mapa",
+          "explorar",
           "eventos",
           "catalogo",
           "crear-raid",

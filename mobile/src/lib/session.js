@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 import { savedRoutes, syncRoutes } from "../routing/repository";
+import { readCompletions, recordCompletion } from "./expeditions";
 import { localTrails } from "../routing/localTrails";
 
 export const forest = require("../../assets/field/forest.jpg");
@@ -11,69 +12,57 @@ export const trails = [
     id: "celaque",
     name: "Cerro Las Minas",
     place: "Parque Nacional Celaque · Lempira",
-    km: 22.4,
-    gain: 1780,
     level: "Difícil",
-    time: "8–10 h",
     photo: forest,
   },
   {
     id: "bejuco",
     name: "Sendero Cascada El Bejuco",
     place: "Pico Bonito · Atlántida",
-    km: 7.5,
-    gain: 450,
     level: "Moderado",
-    time: "3–4 h",
     photo: forest,
   },
   {
     id: "tigra",
-    name: "La Esperanza a El Rosario",
+    name: "Jutiapa a El Rosario",
     place: "La Tigra · Francisco Morazán",
-    km: 6,
-    gain: 210,
     level: "Fácil",
-    time: "2–3 h",
     photo: forest,
   },
   {
     id: "acatenango",
-    name: "Volcán Acatenango",
+    name: "Camino de acceso al Acatenango",
     place: "Chimaltenango · Guatemala",
-    km: 13.5,
-    gain: 2620,
     level: "Difícil",
-    time: "7 h 30",
     photo: volcano,
   },
   {
     id: "picacho",
     name: "Sendero del mirador de El Picacho",
     place: "Parque Naciones Unidas El Picacho · Tegucigalpa",
-    km: 0.41,
     level: "Fácil",
-    time: "15–20 min",
     photo: forest,
   },
   {
     id: "unah",
     name: "Paseo por Ciudad Universitaria UNAH",
     place: "Ciudad Universitaria José Trinidad Reyes · Tegucigalpa",
-    km: 0.36,
     level: "Fácil",
-    time: "10–15 min",
     photo: forest,
   },
 ].map((trail) => {
-  const { coordinates, offlinePackageId } = localTrails[trail.id];
+  const { coordinates, offlinePackageId, km, seconds, maneuvers } =
+    localTrails[trail.id];
   return {
     ...trail,
     offlinePackageId,
-    demoGeometry: true,
+    bundled: true,
+    km,
+    seconds,
+    maneuvers,
+    time: Math.max(1, Math.round(seconds / 60)) + " min",
     geometry: { type: "LineString", coordinates },
     waypoints: [coordinates[0], coordinates[coordinates.length - 1]],
-    maneuvers: [],
   };
 });
 export const badges = [
@@ -105,7 +94,7 @@ export const badges = [
 export const events = [
   {
     id: "volcan",
-    name: "Asalto al Volcán Acatenango",
+    name: "Caminata de acceso al Acatenango",
     trail: trails[3],
     date: "24 nov 2026",
     price: 19.99,
@@ -137,7 +126,7 @@ const initial = {
   },
   routes: trails,
   events,
-  trail: trails[0],
+  trail: null,
   event: events[0],
   raidTrail: trails[0],
   equipment: ["Primeros 10K"],
@@ -149,7 +138,7 @@ const initial = {
   plan: null,
   method: null,
   draft: {},
-  mission: null,
+  completions: [],
 };
 const Context = createContext(null);
 export function SessionProvider({ children }) {
@@ -181,13 +170,57 @@ export function SessionProvider({ children }) {
       active = false;
     };
   }, []);
-  const update = (patch) =>
+  async function enterSession(email, profile) {
+    const completions = await readCompletions(email);
     setData((prev) => ({
-      ...prev,
-      ...(typeof patch === "function" ? patch(prev) : patch),
+      ...initial,
+      routes: prev.routes,
+      signedIn: true,
+      email,
+      profile,
+      completions,
     }));
+  }
+  async function finishExpedition(trail) {
+    if (!data.expeditionId || data.activeTrailId !== trail.id) return;
+    const completions = await recordCompletion(
+      data.email,
+      data.expeditionId,
+      trail,
+    );
+    setData((prev) =>
+      prev.email !== data.email
+        ? prev
+        : {
+            ...prev,
+            completions,
+            ...(prev.expeditionId === data.expeditionId && {
+              activeTrailId: null,
+              expeditionId: null,
+            }),
+          },
+    );
+  }
+  const update = (patch) =>
+    setData((prev) => {
+      const changes = typeof patch === "function" ? patch(prev) : patch;
+      const starting =
+        changes.activeTrailId && changes.activeTrailId !== prev.activeTrailId;
+      return {
+        ...prev,
+        ...changes,
+        ...(starting && {
+          expeditionId:
+            Date.now().toString(36) + Math.random().toString(36).slice(2),
+        }),
+      };
+    });
   return (
-    <Context.Provider value={{ ...data, update }}>{children}</Context.Provider>
+    <Context.Provider
+      value={{ ...data, update, enterSession, finishExpedition }}
+    >
+      {children}
+    </Context.Provider>
   );
 }
 export const useSession = () => useContext(Context);

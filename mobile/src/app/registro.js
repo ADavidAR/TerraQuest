@@ -6,7 +6,7 @@ import { useSession } from "../lib/session";
 import { register } from "../lib/localAccounts";
 
 export default function Registro() {
-  const { update } = useSession(),
+  const { enterSession } = useSession(),
     [form, set] = useState({
       name: "",
       alias: "",
@@ -33,11 +33,11 @@ export default function Registro() {
     const profile = { name, alias, country, specialty };
     try {
       await register(form.email, form.password, profile);
+      await enterSession(form.email, profile);
     } catch (e) {
       fail(e.message);
       return;
     }
-    update({ signedIn: true, profile });
   }
   return (
     <Page

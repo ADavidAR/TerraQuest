@@ -56,7 +56,6 @@ export default function NuevaRuta() {
         name: name.trim(),
         description,
         level,
-        waypoints: points,
         place: "Ruta planificada",
         time: Math.max(1, Math.round(result.seconds / 60)) + " min",
         photo: forest,
@@ -84,11 +83,14 @@ export default function NuevaRuta() {
         if (!busy) open("Salir sin guardar");
       }}
     >
-      <Txt>Selecciona el origen, las paradas y el destino en orden.</Txt>
+      <Txt>
+        Selecciona el origen, las paradas y el destino en orden. El recorrido se
+        calcula por caminos peatonales de OpenStreetMap.
+      </Txt>
       <RouteMap
         onMapTouch={setMapTouched}
         center={isPosition(center) ? center : undefined}
-        points={points}
+        points={result?.waypoints || points}
         geometry={result?.geometry}
         onAdd={(p) => edit([...points, p])}
       />
@@ -144,7 +146,7 @@ export default function NuevaRuta() {
       </Card>
       {!!error && <Txt>{error}</Txt>}
       <Button disabled={busy || !result || !name.trim()} onPress={save}>
-        Guardar y usar en el raid
+        {fromMap ? "Guardar y ver en el mapa" : "Guardar y usar en el raid"}
       </Button>
       {!!dialog && (
         <Sheet title={dialog} onClose={() => open("")}>

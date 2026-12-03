@@ -23,7 +23,7 @@ export default function Login() {
     [accepted, accept] = useState(false),
     [modal, setModal] = useState(""),
     [error, fail] = useState("");
-  const { update } = useSession();
+  const { enterSession } = useSession();
   async function enter() {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !password || !accepted) {
       fail(
@@ -32,7 +32,7 @@ export default function Login() {
       return;
     }
     try {
-      update({ signedIn: true, profile: await signIn(email, password) });
+      await enterSession(email, await signIn(email, password));
     } catch (e) {
       fail(e.message);
       return;

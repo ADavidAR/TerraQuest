@@ -32,7 +32,7 @@ export default function Eventos() {
           />
         </Svg>
         <Txt tone="white">
-          {r.km} km · ↑ {r.gain} m · {r.time}
+          {r.km} km · {r.time}
         </Txt>
         <Button
           onPress={() => {
