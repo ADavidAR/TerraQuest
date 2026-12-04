@@ -6,7 +6,7 @@ import {
   Marker,
   ImageSource,
 } from "@maplibre/maplibre-react-native";
-import { useRef } from "react";
+import { useCallback, useRef, useState } from "react";
 import { sheets } from "./topographicSheets";
 import { Text, View, Pressable } from "react-native";
 import { bounds } from "./route";
@@ -24,6 +24,10 @@ export default function RouteMap({
 }) {
   const map = useRef(null),
     camera = useRef(null);
+  const [mapBearing, setMapBearing] = useState(0);
+  const readBearing = useCallback(({ nativeEvent }) => {
+    if (Number.isFinite(nativeEvent.bearing)) setMapBearing(nativeEvent.bearing);
+  }, []);
   async function zoom(step) {
     const current = await map.current?.getZoom();
     if (Number.isFinite(current))
@@ -53,6 +57,8 @@ export default function RouteMap({
           doubleTapZoom
           style={{ height: 360 }}
           mapStyle={mapStyle}
+          onRegionIsChanging={readBearing}
+          onRegionDidChange={readBearing}
           onPress={onAdd ? (e) => onAdd(e.nativeEvent.lngLat) : undefined}
         >
           <Camera ref={camera} initialViewState={initial} />
@@ -101,7 +107,7 @@ export default function RouteMap({
               </Text>
             </Marker>
           ))}
-          {active && geometry && <RouteLocation geometry={geometry} />}
+          {active && geometry && <RouteLocation geometry={geometry} mapBearing={mapBearing} />}
         </VectorMap>
       </View>
       <View style={{ position: "absolute", top: 8, right: 8, gap: 3 }}>
