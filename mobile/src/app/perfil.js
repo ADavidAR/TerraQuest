@@ -7,7 +7,7 @@ import { useSession, badges, portrait } from "../lib/session";
 import { expeditionStats } from "../lib/missions";
 
 export default function Perfil() {
-  const { profile, equipment, entries, update, completions } = useSession(),
+  const { profile, equipment, entries, update, completions, isOrganizer } = useSession(),
     [modal, open] = useState(""),
     [alias, edit] = useState(profile.alias),
     [specialty, setSpecialty] = useState(profile.specialty);
@@ -54,14 +54,16 @@ export default function Perfil() {
           Gestionar mochila
         </Button>
       </Card>
-      <Card dark>
-        <Txt bold size={20} tone="white">
-          Herramientas de organizador
-        </Txt>
-        <Button onPress={() => router.push("/planes")}>
-          Planes y facturación
-        </Button>
-      </Card>
+      {isOrganizer && (
+        <Card dark>
+          <Txt bold size={20} tone="white">
+            Herramientas de organizador
+          </Txt>
+          <Button onPress={() => router.push("/planes")}>
+            Planes y facturación
+          </Button>
+        </Card>
+      )}
       <Button secondary onPress={() => open("Mis dorsales")}>
         Historial de dorsales
       </Button>

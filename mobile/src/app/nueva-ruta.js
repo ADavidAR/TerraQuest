@@ -8,9 +8,9 @@ import { calculate, api, isPosition } from "../routing/route";
 import { saveRoute } from "../routing/repository";
 
 export default function NuevaRuta() {
-  const { update } = useSession();
+  const { update, isOrganizer } = useSession();
   const params = useLocalSearchParams();
-  const fromMap = params.from === "mapa";
+  const fromMap = !isOrganizer || params.from === "mapa";
   const center = [Number(params.lon), Number(params.lat)];
   const [points, setPoints] = useState([]),
     [result, setResult] = useState(null),

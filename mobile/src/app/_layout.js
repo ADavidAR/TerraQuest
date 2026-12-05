@@ -3,7 +3,7 @@ import { StatusBar } from "expo-status-bar";
 import { SessionProvider, useSession } from "../lib/session";
 
 function Navigation() {
-  const { signedIn } = useSession();
+  const { signedIn, isOrganizer } = useSession();
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!signedIn}>
@@ -16,8 +16,6 @@ function Navigation() {
           "explorar",
           "eventos",
           "catalogo",
-          "crear-raid",
-          "seleccionar-ruta",
           "nueva-ruta",
           "resumen",
           "pago",
@@ -25,10 +23,14 @@ function Navigation() {
           "misiones",
           "insignias",
           "perfil",
-          "planes",
         ].map((name) => (
           <Stack.Screen key={name} name={name} />
         ))}
+        <Stack.Protected guard={isOrganizer}>
+          <Stack.Screen name="crear-raid" />
+          <Stack.Screen name="seleccionar-ruta" />
+          <Stack.Screen name="planes" />
+        </Stack.Protected>
       </Stack.Protected>
     </Stack>
   );

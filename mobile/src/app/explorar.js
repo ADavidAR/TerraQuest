@@ -4,7 +4,7 @@ import { Page, Card, Txt, Button, Chips, Field, Hero, Sheet } from "../lib/ui";
 import { useSession } from "../lib/session";
 
 export default function Explorar() {
-  const { routes, update } = useSession(),
+  const { routes, update, isOrganizer } = useSession(),
     [q, search] = useState(""),
     [level, filter] = useState("Todas"),
     [modal, open] = useState(false);
@@ -32,9 +32,11 @@ export default function Explorar() {
           Explorar eventos
         </Button>
       </Card>
-      <Button secondary onPress={() => router.push("/crear-raid")}>
-        ＋ Crear raid
-      </Button>
+      {isOrganizer && (
+        <Button secondary onPress={() => router.push("/crear-raid")}>
+          ＋ Crear raid
+        </Button>
+      )}
       {results.map((r) => (
         <Card key={r.id}>
           <Hero

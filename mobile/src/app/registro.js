@@ -32,8 +32,8 @@ export default function Registro() {
     const { name, alias, country, specialty } = form;
     const profile = { name, alias, country, specialty };
     try {
-      await register(form.email, form.password, profile);
-      await enterSession(form.email, profile);
+      const account = await register(form.email, form.password, profile);
+      await enterSession(form.email, account);
     } catch (e) {
       fail(e.message);
       return;

@@ -217,7 +217,13 @@ export function SessionProvider({ children }) {
     });
   return (
     <Context.Provider
-      value={{ ...data, update, enterSession, finishExpedition }}
+      value={{
+        ...data,
+        isOrganizer: data.profile.role === "organizador",
+        update,
+        enterSession,
+        finishExpedition,
+      }}
     >
       {children}
     </Context.Provider>
