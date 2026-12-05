@@ -69,25 +69,25 @@ export const badges = [
   {
     name: "Leyenda Andes",
     tier: "Oro",
-    symbol: "◆",
+    artwork: require("../../assets/field/andes.png"),
     goal: "Completar diez expediciones de montaña.",
   },
   {
     name: "Cima 3,000 m",
     tier: "Plata",
-    symbol: "▲",
+    artwork: require("../../assets/field/cima.png"),
     goal: "Alcanzar una cumbre de tres mil metros.",
   },
   {
     name: "Primeros 10K",
     tier: "Bronce",
-    symbol: "✦",
+    artwork: require("../../assets/field/diez.png"),
     goal: "Recorrer diez kilómetros acumulados.",
   },
   {
     name: "Madrugador",
     tier: "Bronce",
-    symbol: "☀",
+    artwork: require("../../assets/field/sol.png"),
     goal: "Iniciar una expedición antes del amanecer.",
   },
 ];
@@ -118,6 +118,7 @@ export const events = [
   },
 ];
 const initial = {
+  signedIn: false,
   profile: {
     name: "Explorador",
     alias: "AndesWalker_99",
@@ -181,6 +182,9 @@ export function SessionProvider({ children }) {
       completions,
     }));
   }
+  function signOut() {
+    setData((prev) => ({ ...initial, routes: prev.routes }));
+  }
   async function finishExpedition(trail) {
     if (!data.expeditionId || data.activeTrailId !== trail.id) return;
     const completions = await recordCompletion(
@@ -222,6 +226,7 @@ export function SessionProvider({ children }) {
         isOrganizer: data.profile.role === "organizador",
         update,
         enterSession,
+        signOut,
         finishExpedition,
       }}
     >

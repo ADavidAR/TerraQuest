@@ -1,13 +1,28 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { View, Image } from "react-native";
-import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../lib/ui";
+import { View, Image, Pressable } from "react-native";
+import { Page, Card, Row, Txt, Button, Chips, Field, Sheet, color } from "../lib/ui";
 import { useSession, badges, portrait } from "../lib/session";
 
 import { expeditionStats } from "../lib/missions";
 
+function BadgeRow({ badge, selected }) {
+  return (
+    <Row>
+      <Image
+        accessible={false}
+        source={badge.artwork}
+        resizeMode="contain"
+        style={{ width: 42, height: 42 }}
+      />
+      <Txt bold>{badge.name}</Txt>
+      {selected && <Txt bold>✓</Txt>}
+    </Row>
+  );
+}
+
 export default function Perfil() {
-  const { profile, equipment, entries, update, completions, isOrganizer } = useSession(),
+  const { profile, equipment, entries, update, completions, isOrganizer, signOut } = useSession(),
     [modal, open] = useState(""),
     [alias, edit] = useState(profile.alias),
     [specialty, setSpecialty] = useState(profile.specialty);
@@ -42,14 +57,17 @@ export default function Perfil() {
         >
           Editar perfil
         </Button>
+        <Button secondary onPress={signOut}>Cerrar sesión</Button>
       </Card>
       <Card>
         <Txt bold size={21}>
           Insignias equipadas ({equipment.length}/3)
         </Txt>
-        {equipment.map((n) => (
-          <Txt key={n}>◆ {n}</Txt>
-        ))}
+        {equipment.map((name) => {
+          const badge = badges.find((item) => item.name === name);
+          return badge && <BadgeRow key={name} badge={badge} />;
+        })}
+        {equipment.length === 0 && <Txt>No tienes insignias equipadas.</Txt>}
         <Button secondary onPress={() => open("Gestionar mochila")}>
           Gestionar mochila
         </Button>
@@ -90,23 +108,34 @@ export default function Perfil() {
               </Button>
             </>
           ) : modal === "Gestionar mochila" ? (
-            badges.map((b) => (
-              <Button
-                key={b.name}
-                secondary
-                disabled={!equipment.includes(b.name) && equipment.length >= 3}
-                onPress={() =>
-                  update({
-                    equipment: equipment.includes(b.name)
-                      ? equipment.filter((n) => n !== b.name)
-                      : [...equipment, b.name],
-                  })
-                }
-              >
-                {equipment.includes(b.name) ? "✓ " : ""}
-                {b.name}
-              </Button>
-            ))
+            badges.map((badge) => {
+              const selected = equipment.includes(badge.name);
+              const disabled = !selected && equipment.length >= 3;
+              return (
+                <Pressable
+                  key={badge.name}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel={badge.name}
+                  accessibilityState={{ checked: selected, disabled }}
+                  disabled={disabled}
+                  onPress={() =>
+                    update({
+                      equipment: selected
+                        ? equipment.filter((name) => name !== badge.name)
+                        : [...equipment, badge.name],
+                    })
+                  }
+                  style={({ pressed }) => ({
+                    backgroundColor: color.sky,
+                    borderRadius: 9,
+                    padding: 10,
+                    opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
+                  })}
+                >
+                  <BadgeRow badge={badge} selected={selected} />
+                </Pressable>
+              );
+            })
           ) : entries.length ? (
             entries.map((e) => (
               <Button
