@@ -1,3 +1,4 @@
+import { profileStops } from "./profileStops.mjs";
 import { request, engine } from "./route.js";
 
 export function distances(coords) {
@@ -30,4 +31,9 @@ export async function elevationProfile(coords) {
   if (!Array.isArray(height) || height.length !== shape.length || !height.every(Number.isFinite))
     throw new Error("Faltan datos de elevación para este trazado.");
   return height.map((h, i) => [total * i / steps, h]);
+}
+
+export async function calculateProfile(coordinates) {
+  const elevation = await elevationProfile(coordinates);
+  return { elevation, interestStops: profileStops(elevation) };
 }

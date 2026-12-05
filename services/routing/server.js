@@ -1,3 +1,4 @@
+import { profileStops } from "../../mobile/src/routing/profileStops.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import { Pool } from "pg";
@@ -88,6 +89,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (!valid(f))
       return reply(res, 422, { error: "GeoJSON o propiedades inválidas" });
+    f.properties.interestStops = profileStops(f.properties.elevation);
     const args = [
       f.id,
       JSON.stringify(f.geometry),

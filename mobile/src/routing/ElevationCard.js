@@ -1,3 +1,4 @@
+import { profileStops } from "./profileStops.mjs";
 import { useEffect, useState } from "react";
 import Svg, { Circle, Polyline, Line, G } from "react-native-svg";
 import { Card, Txt, Button, color } from "../lib/ui";
@@ -17,7 +18,7 @@ export default function ElevationCard({ route }) {
     return () => { active = false; };
   }, [coords, route.elevation, attempt]);
   const rows = route.elevation?.length ? route.elevation : samples;
-  const stops = route.interestStops || [];
+  const stops = route.elevation?.length ? route.interestStops : profileStops(samples || []);
   let chart;
   if (rows?.length >= 2) {
     const heights = rows.map((row) => row[1]);

@@ -1,3 +1,4 @@
+import { profileStops } from "./profileStops.mjs";
 import polyline from "@mapbox/polyline";
 
 export const engine =
@@ -125,7 +126,7 @@ export function toFeature(route) {
       maneuvers,
       waypoints,
       checkpoints: route.checkpoints || [],
-      interestStops: route.interestStops || [],
+      interestStops: profileStops(route.elevation),
       elevation: route.elevation || [],
       ...(route.offlinePackageId && {
         offlinePackageId: route.offlinePackageId,
@@ -142,8 +143,9 @@ export function fromFeature(f) {
     !f.geometry.coordinates.every(isPosition)
   )
     throw new Error("La ruta guardada tiene una geometría inválida.");
-  const { name, description, level, km, seconds, maneuvers, waypoints } =
-    f.properties;
+  const { name, description, level, km, seconds, maneuvers, waypoints } = f.properties;
+  const elevation = (f.properties.elevation || []).filter((p) =>
+    Array.isArray(p) && p.length === 2 && p.every(Number.isFinite));
   return {
     id: String(f.id),
     offlinePackageId: f.properties.offlinePackageId,
@@ -158,7 +160,7 @@ export function fromFeature(f) {
     maneuvers: maneuvers || [],
     waypoints: waypoints || [],
     checkpoints: (f.properties.checkpoints || []).filter(isPosition),
-    interestStops: (f.properties.interestStops || []).filter((p) => typeof p?.name === "string" && Number.isFinite(p.meters)),
-    elevation: (f.properties.elevation || []).filter((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)),
+    interestStops: profileStops(elevation),
+    elevation,
   };
 }

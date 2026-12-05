@@ -24,9 +24,20 @@ test("las paradas del diagrama y los checkpoints se conservan por separado", asy
     waypoints: coords, checkpoints: [coords[2]], interestStops: [{name:"Mirador",meters:100}],
     elevation: [[0,5],[200,50]] };
   const feature = toFeature(route);
+  feature.properties.interestStops = route.interestStops; // Ruta antigua con una parada manual.
   const saved = fromFeature(feature);
-  for (const key of ["waypoints","checkpoints","interestStops","elevation"])
+  assert.deepEqual(saved.interestStops, [{name:"Salida",meters:0},{name:"Llegada",meters:200}]);
+  for (const key of ["waypoints","checkpoints","elevation"])
     assert.deepEqual(saved[key], route[key]);
   delete feature.properties.checkpoints;
   assert.deepEqual(fromFeature(feature).checkpoints, []);
+});
+
+test("el sustituto local ordena las cotas interiores y evita duplicar extremos en rutas planas", async () => {
+  const { profileStops } = await import("./profileStops.mjs");
+  assert.deepEqual(profileStops([[0,20],[40,10],[80,50],[120,20]]), [
+    {name:"Salida",meters:0}, {name:"Cota mínima",meters:40},
+    {name:"Cota máxima",meters:80}, {name:"Llegada",meters:120},
+  ]);
+  assert.deepEqual(profileStops([[0,4],[5,4],[10,4]]).map(s => s.name), ["Salida","Llegada"]);
 });

@@ -1,3 +1,4 @@
+import { profileStops } from "../routing/profileStops.mjs";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 import { savedRoutes, syncRoutes } from "../routing/repository";
@@ -60,10 +61,7 @@ export const trails = [
     bundled: true,
     elevation: elevations[trail.id],
     checkpoints: [coordinates[0], coordinates[coordinates.length - 1]],
-    interestStops: [
-      { name: "Salida", meters: 0 },
-      { name: "Llegada", meters: elevations[trail.id].at(-1)[0] },
-    ],
+    interestStops: profileStops(elevations[trail.id]),
     km,
     seconds,
     maneuvers,

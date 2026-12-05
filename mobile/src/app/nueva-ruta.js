@@ -4,7 +4,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../lib/ui";
 import { useSession, forest } from "../lib/session";
 import ElevationCard from "../routing/ElevationCard";
-import { distances, elevationProfile } from "../routing/elevation";
+import { calculateProfile } from "../routing/elevation";
 import RouteMap from "../routing/RouteMap";
 import { calculate, api, isPosition } from "../routing/route";
 import { saveRoute } from "../routing/repository";
@@ -23,7 +23,7 @@ export default function NuevaRuta() {
     [busy, setBusy] = useState(false),
     [error, fail] = useState(""),
     [dialog, open] = useState("");
-  const [annotations, setAnnotations] = useState([]);
+  const [checkpoints, setCheckpoints] = useState([]);
   const [id] = useState(
     () =>
       "ruta-" +
@@ -34,7 +34,7 @@ export default function NuevaRuta() {
   function edit(next) {
     if (busy) return;
     setPoints(next);
-    setAnnotations((items) => items.slice(0, next.length));
+    setCheckpoints((items) => items.filter((index) => index < next.length));
     setResult(null);
     fail("");
   }
@@ -43,26 +43,14 @@ export default function NuevaRuta() {
     fail("");
     try {
       const route = await calculate(points);
-      const elevation = await elevationProfile(route.geometry.coordinates);
-      setResult({ ...route, elevation });
+      const profile = await calculateProfile(route.geometry.coordinates);
+      setResult({ ...route, ...profile });
     } catch (e) {
       fail(e.message);
     } finally {
       setBusy(false);
     }
   }
-  function annotate(index, patch) {
-    setAnnotations((current) => {
-      const next = [...current];
-      next[index] = { ...next[index], ...patch };
-      return next;
-    });
-  }
-  const meters = result ? distances(result.geometry.coordinates) : [];
-  const interestStops = result ? result.waypoints.flatMap((_, i) =>
-    annotations[i]?.type === "Punto de interés"
-      ? [{ name: annotations[i].name?.trim() || "Parada " + (i + 1), meters: meters[result.waypointIndices[i]] }]
-      : []) : [];
   async function save() {
     if (!result || !name.trim()) return;
     setBusy(true);
@@ -70,8 +58,7 @@ export default function NuevaRuta() {
     try {
       const r = {
         ...result,
-        interestStops,
-        checkpoints: result.waypoints.filter((_, i) => annotations[i]?.type === "Checkpoint"),
+        checkpoints: result.waypoints.filter((_, i) => checkpoints.includes(i)),
         id,
         name: name.trim(),
         description,
@@ -117,16 +104,17 @@ export default function NuevaRuta() {
       {points.map((_, i) => (
         <Card key={i}>
           <Txt bold>Punto {i + 1}</Txt>
-          <Chips items={["Solo trazado", "Punto de interés", "Checkpoint"]}
-            value={annotations[i]?.type || "Solo trazado"}
-            onChange={(type) => annotate(i, { type })} />
-          {annotations[i]?.type === "Punto de interés" && (
-            <Field label="Nombre de la parada en el perfil" value={annotations[i].name || ""}
-              onChangeText={(name) => annotate(i, { name })} />
-          )}
+          <Row>
+            <Switch accessibilityLabel={"Checkpoint del punto " + (i + 1)}
+              value={checkpoints.includes(i)}
+              onValueChange={(enabled) => setCheckpoints((current) =>
+                enabled ? [...current, i] : current.filter((index) => index !== i)
+              )} />
+            <Txt>Marcar como checkpoint</Txt>
+          </Row>
         </Card>
       ))}
-      <Txt>Los puntos de interés señalan paradas en el perfil altimétrico. Los checkpoints aparecen en el mapa y permiten registrar visitas.</Txt>
+      <Txt>Las paradas del perfil altimétrico se calculan automáticamente. Los checkpoints aparecen en el mapa y permiten registrar visitas.</Txt>
       <Row>
         <Button
           secondary
@@ -146,7 +134,7 @@ export default function NuevaRuta() {
       <Button disabled={busy || points.length < 2} onPress={preview}>
         Calcular ruta a pie
       </Button>
-      {result && <ElevationCard route={{ ...result, interestStops }} />}
+      {result && <ElevationCard route={result} />}
       {result && (
         <Card>
           <Txt bold>
