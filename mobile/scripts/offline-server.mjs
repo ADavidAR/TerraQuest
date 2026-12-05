@@ -1,5 +1,5 @@
 import http from "node:http";
-import { localTrails } from "../src/routing/localTrails.js";
+import { localTrails } from "../backend-local/localTrails.js";
 import { localPackage } from "../src/routing/offlinePackages.js";
 
 // El dispositivo Android puede llegar al servidor con adb reverse tcp:4311 tcp:4311.

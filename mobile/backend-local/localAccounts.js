@@ -1,6 +1,6 @@
 import { scryptAsync } from "@noble/hashes/scrypt";
 import { bytesToHex } from "@noble/hashes/utils";
-import storage from "../routing/storage";
+import storage from "./storage";
 
 const seeds = [
   {

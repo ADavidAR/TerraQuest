@@ -34,7 +34,7 @@ test("las paradas del diagrama y los checkpoints se conservan por separado", asy
 });
 
 test("el sustituto local ordena las cotas interiores y evita duplicar extremos en rutas planas", async () => {
-  const { profileStops } = await import("./profileStops.mjs");
+  const { profileStops } = await import("../../backend-local/profileStops.mjs");
   assert.deepEqual(profileStops([[0,20],[40,10],[80,50],[120,20]]), [
     {name:"Salida",meters:0}, {name:"Cota mínima",meters:40},
     {name:"Cota máxima",meters:80}, {name:"Llegada",meters:120},

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Card, Txt, Field, Button } from "../lib/ui";
+import { Card, Txt, Field, Button } from "../components/ui";
 import { isPosition } from "./route";
 // Web preview can plan with coordinates; native builds use the MapLibre view.
 export default function RouteMap({ geometry, points = [], onAdd, onPoint }) {

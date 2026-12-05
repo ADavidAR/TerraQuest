@@ -1,4 +1,4 @@
-import { profileStops } from "./profileStops.mjs";
+import { profileStops } from "../../backend-local/profileStops.mjs";
 import { request, engine } from "./route.js";
 
 export function distances(coords) {

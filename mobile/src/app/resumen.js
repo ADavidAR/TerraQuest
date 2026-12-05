@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Hero, Sheet } from "../lib/ui";
+import { Page, Card, Txt, Button, Hero, Sheet } from "../components/ui";
 import { useSession, money } from "../lib/session";
 
 export default function Resumen() {

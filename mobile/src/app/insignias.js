@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable } from "react-native";
-import { Page, Card, Row, Txt, Chips, Sheet } from "../lib/ui";
+import { Page, Card, Row, Txt, Chips, Sheet } from "../components/ui";
 import { useSession, badges } from "../lib/session";
 
 export default function Insignias() {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Chips } from "../lib/ui";
+import { Page, Card, Txt, Chips } from "../components/ui";
 import { useSession } from "../lib/session";
 import { expeditionStats, missions } from "../lib/missions";
 

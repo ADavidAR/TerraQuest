@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { View, Image, Pressable } from "react-native";
-import { Page, Card, Row, Txt, Button, Chips, Field, Sheet, color } from "../lib/ui";
+import { Page, Card, Row, Txt, Button, Chips, Field, Sheet, color } from "../components/ui";
 import { useSession, badges, portrait } from "../lib/session";
 
 import { expeditionStats } from "../lib/missions";

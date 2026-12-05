@@ -1,4 +1,4 @@
-import storage from "../routing/storage";
+import storage from "./storage";
 
 const key = (email) =>
   "terraquest.expeditions.v1:" + email.trim().toLowerCase();

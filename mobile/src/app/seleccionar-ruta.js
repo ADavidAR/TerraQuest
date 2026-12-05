@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Field } from "../lib/ui";
+import { Page, Card, Txt, Button, Field } from "../components/ui";
 import { useSession } from "../lib/session";
 
 export default function SeleccionarRuta() {

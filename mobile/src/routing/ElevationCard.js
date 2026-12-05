@@ -1,8 +1,8 @@
 import { elevationGain, distanceTicks } from "./profileMetrics.mjs";
-import { profileStops } from "./profileStops.mjs";
+import { profileStops } from "../../backend-local/profileStops.mjs";
 import { useEffect, useState } from "react";
 import Svg, { Circle, Polyline, Polygon, Line, G, Text as SvgText } from "react-native-svg";
-import { Card, Txt, Button } from "../lib/ui";
+import { Card, Txt, Button } from "../components/ui";
 import { elevationProfile } from "./elevation";
 
 export default function ElevationCard({ route }) {

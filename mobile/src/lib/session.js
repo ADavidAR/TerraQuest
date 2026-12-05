@@ -1,10 +1,10 @@
-import { profileStops } from "../routing/profileStops.mjs";
+import { profileStops } from "../../backend-local/profileStops.mjs";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 import { savedRoutes, syncRoutes } from "../routing/repository";
-import { readCompletions, recordCompletion } from "./expeditions";
+import { readCompletions, recordCompletion } from "../../backend-local/expeditions";
 import elevations from "../../assets/field/elevations.json";
-import { localTrails } from "../routing/localTrails";
+import { localTrails } from "../../backend-local/localTrails";
 
 export const forest = require("../../assets/field/forest.jpg");
 export const volcano = require("../../assets/field/volcano.jpg");

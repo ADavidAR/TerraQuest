@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Chips, Field, Sheet, color } from "../lib/ui";
+import { Page, Card, Txt, Button, Chips, Field, Sheet, color } from "../components/ui";
 import { useSession, money } from "../lib/session";
 
 const fields = [

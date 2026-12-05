@@ -11,10 +11,10 @@ import {
   Hero,
   Sheet,
   color,
-} from "../lib/ui";
+} from "../components/ui";
 import { useSession, forest } from "../lib/session";
 
-import { signIn } from "../lib/localAccounts";
+import { signIn } from "../../backend-local/localAccounts";
 
 export default function Login() {
   const [email, setEmail] = useState(""),

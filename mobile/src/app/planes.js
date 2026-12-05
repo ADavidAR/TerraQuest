@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Page, Card, Txt, Button, Chips, Hero, Sheet } from "../lib/ui";
+import { Page, Card, Txt, Button, Chips, Hero, Sheet } from "../components/ui";
 import { useSession, money, forest } from "../lib/session";
 
 const plans = [

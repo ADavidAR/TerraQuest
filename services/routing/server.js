@@ -1,4 +1,4 @@
-import { profileStops } from "../../mobile/src/routing/profileStops.mjs";
+import { profileStops } from "../../mobile/backend-local/profileStops.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import { Pool } from "pg";

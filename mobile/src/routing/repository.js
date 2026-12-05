@@ -1,4 +1,4 @@
-import storage from "./storage";
+import storage from "../../backend-local/storage";
 import { api, request, fromFeature, toFeature } from "./route";
 const key = "terraquest.route-features.v1";
 const downloads = "terraquest.offline-routes.v1";

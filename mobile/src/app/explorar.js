@@ -1,7 +1,7 @@
 import { elevationGain } from "../routing/profileMetrics.mjs";
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Chips, Field, Hero, Sheet } from "../lib/ui";
+import { Page, Card, Txt, Button, Chips, Field, Hero, Sheet } from "../components/ui";
 import { useSession } from "../lib/session";
 
 export default function Explorar() {

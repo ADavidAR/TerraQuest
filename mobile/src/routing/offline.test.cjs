@@ -34,7 +34,7 @@ test("mide al tramo y a los extremos, incluso con vértices repetidos", async ()
 
 test("el catálogo local funciona sin red y el adaptador HTTP verifica el mismo descriptor", async (t) => {
   const { resolvePackage } = await import("./offlinePackages.js");
-  const { localTrails } = await import("./localTrails.js");
+  const { localTrails } = await import("../../backend-local/localTrails.js");
   const route = {
     id: "celaque",
     ...localTrails.celaque,

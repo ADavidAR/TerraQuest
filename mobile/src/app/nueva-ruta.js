@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Switch } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../lib/ui";
+import { Page, Card, Row, Txt, Button, Chips, Field, Sheet } from "../components/ui";
 import { useSession, forest } from "../lib/session";
 import ElevationCard from "../routing/ElevationCard";
 import { calculateProfile } from "../routing/elevation";

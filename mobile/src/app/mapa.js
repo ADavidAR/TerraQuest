@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { Page, Card, Txt, Button, Sheet } from "../lib/ui";
+import { Page, Card, Txt, Button, Sheet } from "../components/ui";
 import { useSession } from "../lib/session";
 import RouteMap from "../routing/RouteMap";
 import ElevationCard from "../routing/ElevationCard";

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { Share } from "react-native";
-import { Page, Card, Txt, Button, Hero } from "../lib/ui";
+import { Page, Card, Txt, Button, Hero } from "../components/ui";
 import { useSession } from "../lib/session";
 
 export default function Dorsal() {

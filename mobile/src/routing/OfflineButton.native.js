@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { OfflineManager } from "@maplibre/maplibre-react-native";
-import { Button, Txt } from "../lib/ui";
+import { Button, Txt } from "../components/ui";
 import { offlineStyle, styleId, tileStyle } from "./mapStyle.native";
 import { savedPackage, storePackage } from "./repository";
 import { localPackage, resolvePackage } from "./offlinePackages";

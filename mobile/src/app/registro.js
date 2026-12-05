@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-import { Page, Card, Txt, Button, Chips, Field } from "../lib/ui";
+import { Page, Card, Txt, Button, Chips, Field } from "../components/ui";
 import { useSession } from "../lib/session";
 
-import { register } from "../lib/localAccounts";
+import { register } from "../../backend-local/localAccounts";
 
 export default function Registro() {
   const { enterSession } = useSession(),
