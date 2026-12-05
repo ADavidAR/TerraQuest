@@ -1,3 +1,4 @@
+import { elevationGain } from "../routing/profileMetrics.mjs";
 import { useState } from "react";
 import { router } from "expo-router";
 import { Page, Card, Txt, Button, Chips, Field, Hero, Sheet } from "../lib/ui";
@@ -37,7 +38,9 @@ export default function Explorar() {
           ＋ Crear raid
         </Button>
       )}
-      {results.map((r) => (
+      {results.map((r) => {
+        const gain = elevationGain(r.elevation);
+        return (
         <Card key={r.id}>
           <Hero
             source={r.photo}
@@ -46,7 +49,7 @@ export default function Explorar() {
             detail={r.place}
           />
           <Txt>
-            {r.km} km{Number.isFinite(r.gain) ? " · ↑ " + r.gain + " m" : ""} ·{" "}
+            {r.km} km{gain !== null ? " · ↑ +" + gain + " m" : ""} ·{" "}
             {r.time}
           </Txt>
           <Button
@@ -59,7 +62,7 @@ export default function Explorar() {
             Ver sendero
           </Button>
         </Card>
-      ))}
+      );})}
       {!results.length && <Txt>No hay rutas con estos criterios.</Txt>}
       {modal && (
         <Sheet title="Filtros de rutas" onClose={() => open(false)}>

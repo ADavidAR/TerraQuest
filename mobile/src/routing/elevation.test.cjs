@@ -41,3 +41,12 @@ test("el sustituto local ordena las cotas interiores y evita duplicar extremos e
   ]);
   assert.deepEqual(profileStops([[0,4],[5,4],[10,4]]).map(s => s.name), ["Salida","Llegada"]);
 });
+
+test("el ascenso suma cada subida y las marcas mantienen intervalos regulares", async () => {
+  const { elevationGain, distanceTicks } = await import("./profileMetrics.mjs");
+  assert.equal(elevationGain([[0,10],[10,30],[20,5],[30,25]]),40);
+  assert.equal(elevationGain([[0,10],[10,0]]),0);
+  assert.equal(elevationGain([]),null);
+  assert.deepEqual(distanceTicks(420),[0,200,400]);
+  assert.deepEqual(distanceTicks(6200),[0,2000,4000,6000]);
+});

@@ -1,3 +1,5 @@
+import { distances } from "./elevation";
+import { distanceTicks } from "./profileMetrics.mjs";
 import {
   Map as VectorMap,
   Camera,
@@ -6,7 +8,7 @@ import {
   Marker,
   ImageSource,
 } from "@maplibre/maplibre-react-native";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { sheets } from "./topographicSheets";
 import { Text, View, Pressable } from "react-native";
 import { bounds } from "./route";
@@ -25,6 +27,19 @@ export default function RouteMap({
   const map = useRef(null),
     camera = useRef(null);
   const [mapBearing, setMapBearing] = useState(0);
+  const distanceMarkers = useMemo(() => {
+    if (!geometry) return [];
+    const coords = geometry.coordinates;
+    const meters = distances(coords);
+    const total = meters.at(-1);
+    return distanceTicks(total).filter(d => d > 0 && d < total).map(d => {
+      const end = meters.findIndex(m => m >= d);
+      const f = (d - meters[end - 1]) / (meters[end] - meters[end - 1]);
+      const start = coords[end - 1];
+      const position = start.map((value, i) => value + f * (coords[end][i] - value));
+      return { position, label: total < 1000 ? d + " m" : d / 1000 + " km" };
+    });
+  }, [geometry]);
   const readBearing = useCallback(({ nativeEvent }) => {
     if (Number.isFinite(nativeEvent.bearing)) setMapBearing(nativeEvent.bearing);
   }, []);
@@ -89,6 +104,13 @@ export default function RouteMap({
               />
             </GeoJSONSource>
           )}
+          {distanceMarkers.map(({ position, label }) => (
+            <Marker key={label} lngLat={position}>
+              <Text style={{ color: "#18352e", backgroundColor: "#fff", paddingHorizontal: 4, borderRadius: 4, fontSize: 11 }}>
+                {label}
+              </Text>
+            </Marker>
+          ))}
           {points.map((p, i) => (
             <Marker
               key={i}

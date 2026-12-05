@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { Page, Card, Txt, Button, Field, Hero, Sheet } from "../lib/ui";
 import { useSession, money } from "../lib/session";
 
-import Svg, { Polyline } from "react-native-svg";
+import ElevationCard from "../routing/ElevationCard";
 export default function Eventos() {
   const { events, update } = useSession(),
     [start, ask] = useState(false),
@@ -19,18 +19,8 @@ export default function Eventos() {
         tag="RUTA DESTACADA"
         detail={r.place}
       />
+      {r.geometry && <ElevationCard key={r.id} route={r} />}
       <Card dark>
-        <Txt tone="white" bold>
-          Perfil altimétrico · esquema
-        </Txt>
-        <Svg width="100%" height={65} viewBox="0 0 300 65">
-          <Polyline
-            points="0,60 60,47 115,32 160,35 217,19 298,4"
-            fill="none"
-            stroke="#ffb06e"
-            strokeWidth={3}
-          />
-        </Svg>
         <Txt tone="white">
           {r.km} km · {r.time}
         </Txt>
