@@ -32,7 +32,8 @@ export default function Login() {
       return;
     }
     try {
-      await enterSession(email, await signIn(email, password));
+      const { profile, catalogToken } = await signIn(email, password);
+      await enterSession(email, profile, catalogToken);
     } catch (e) {
       fail(e.message);
       return;

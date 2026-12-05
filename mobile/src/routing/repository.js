@@ -51,16 +51,18 @@ export async function syncRoutes() {
   await merge(data.features);
   return routes;
 }
-export async function saveRoute(route, shared) {
+export async function saveRoute(route, shared, { isOrganizer, catalogToken } = {}) {
+  if (!isOrganizer) throw new Error("Solo los organizadores pueden crear rutas.");
   const feature = toFeature(route);
   if (shared) {
     if (!api)
       throw new Error(
         "Configura EXPO_PUBLIC_ROUTE_API_URL para compartir rutas.",
       );
+    if (!catalogToken) throw new Error("Inicia sesión como organizador para publicar.");
     await request(api + "/routes", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + catalogToken },
       body: JSON.stringify(feature),
     });
   }

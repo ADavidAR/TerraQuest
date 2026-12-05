@@ -8,9 +8,9 @@ import { calculate, api, isPosition } from "../routing/route";
 import { saveRoute } from "../routing/repository";
 
 export default function NuevaRuta() {
-  const { update, isOrganizer } = useSession();
+  const { update, isOrganizer, catalogToken } = useSession();
   const params = useLocalSearchParams();
-  const fromMap = !isOrganizer || params.from === "mapa";
+  const fromMap = params.from === "mapa";
   const center = [Number(params.lon), Number(params.lat)];
   const [points, setPoints] = useState([]),
     [result, setResult] = useState(null),
@@ -60,7 +60,7 @@ export default function NuevaRuta() {
         time: Math.max(1, Math.round(result.seconds / 60)) + " min",
         photo: forest,
       };
-      await saveRoute(r, shared);
+      await saveRoute(r, shared, { isOrganizer, catalogToken });
       update((p) => ({
         routes: [r, ...p.routes.filter((t) => t.id !== r.id)],
         ...(fromMap ? { trail: r } : { raidTrail: r }),

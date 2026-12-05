@@ -28,9 +28,9 @@ const seeds = [
 ];
 const normalize = (email) => email.trim().toLowerCase();
 const key = (email) => "terraquest.account.v1:" + email;
-async function digest(email, password) {
+async function digest(email, password, scope = "terraquest:") {
   return bytesToHex(
-    await scryptAsync(password, "terraquest:" + email, {
+    await scryptAsync(password, scope + email, {
       N: 16384,
       r: 8,
       p: 1,
@@ -48,7 +48,11 @@ export async function signIn(email, password) {
   const account = await lookup(email);
   if (!account || account.digest !== (await digest(email, password)))
     throw new Error("Correo o contraseña incorrectos.");
-  return { role: "explorador", ...account.profile };
+  const profile = { role: "explorador", ...account.profile };
+  const catalogToken = profile.role === "organizador"
+    ? await digest(email, password, "terraquest.catalog:")
+    : null;
+  return { profile, catalogToken };
 }
 export async function register(email, password, profile) {
   email = normalize(email);

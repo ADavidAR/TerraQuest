@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import http from "node:http";
 import { Pool } from "pg";
 if (!process.env.DATABASE_URL) throw new Error("Configura DATABASE_URL.");
@@ -56,6 +57,12 @@ const server = http.createServer(async (req, res) => {
       return reply(res, rows.length ? 200 : 404, rows[0]?.feature || {});
     }
     if (req.method !== "POST" || path !== "/routes") return reply(res, 404, {});
+    // Verificador de la credencial de publicación del organizador del catálogo local.
+    const token = /^Bearer ([0-9a-f]{64})$/.exec(req.headers.authorization || "")?.[1];
+    if (!token) return reply(res, 401, { error: "Se requiere autenticación" });
+    const verifier = Buffer.from("adc075d5cba6242a2228e4ccd6135e17f437f35ee6f05a96a523eb0c15941a36", "hex");
+    if (!timingSafeEqual(createHash("sha256").update(token).digest(), verifier))
+      return reply(res, 403, { error: "Se requiere el rol de organizador" });
     if (req.headers["content-type"]?.split(";")[0] !== "application/json")
       return reply(res, 415, {});
     const parts = [];

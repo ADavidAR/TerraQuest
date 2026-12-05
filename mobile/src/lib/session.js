@@ -171,12 +171,13 @@ export function SessionProvider({ children }) {
       active = false;
     };
   }, []);
-  async function enterSession(email, profile) {
+  async function enterSession(email, profile, catalogToken = null) {
     const completions = await readCompletions(email);
     setData((prev) => ({
       ...initial,
       routes: prev.routes,
       signedIn: true,
+      catalogToken,
       email,
       profile,
       completions,

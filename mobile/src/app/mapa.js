@@ -18,6 +18,7 @@ export default function Mapa() {
       visits,
       update,
       accessToken,
+      isOrganizer,
       finishExpedition,
     } = useSession(),
     [point, select] = useState(null),
@@ -88,7 +89,7 @@ export default function Mapa() {
           </Button>
         </>
       ) : null}
-      {(!trail.geometry || trail.bundled) && (
+      {isOrganizer && (!trail.geometry || trail.bundled) && (
         <Card>
           {!trail.geometry && (
             <Txt>

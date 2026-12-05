@@ -16,7 +16,6 @@ function Navigation() {
           "explorar",
           "eventos",
           "catalogo",
-          "nueva-ruta",
           "resumen",
           "pago",
           "dorsal",
@@ -27,6 +26,7 @@ function Navigation() {
           <Stack.Screen key={name} name={name} />
         ))}
         <Stack.Protected guard={isOrganizer}>
+          <Stack.Screen name="nueva-ruta" />
           <Stack.Screen name="crear-raid" />
           <Stack.Screen name="seleccionar-ruta" />
           <Stack.Screen name="planes" />
