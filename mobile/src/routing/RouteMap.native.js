@@ -55,7 +55,7 @@ export default function RouteMap({
           dragPan
           touchZoom
           doubleTapZoom
-          style={{ height: 360 }}
+          style={{ height: 360, overflow: "hidden" }}
           mapStyle={mapStyle}
           onRegionIsChanging={readBearing}
           onRegionDidChange={readBearing}
