@@ -1,6 +1,6 @@
 import polyline from "@mapbox/polyline";
 
-const engine =
+export const engine =
   process.env.EXPO_PUBLIC_VALHALLA_URL?.replace(/\/+$/, "") ||
   "https://valhalla1.openstreetmap.de";
 export const api = process.env.EXPO_PUBLIC_ROUTE_API_URL?.replace(/\/+$/, "");
@@ -52,6 +52,7 @@ export function routeFromTrip(trip) {
     throw new Error("Valhalla no devolvió un recorrido válido.");
   const coordinates = [],
     maneuvers = [],
+    waypointIndices = [0],
     waypoints = [];
   for (const leg of trip.legs) {
     if (typeof leg.shape !== "string")
@@ -64,12 +65,14 @@ export function routeFromTrip(trip) {
     const last = coordinates[coordinates.length - 1];
     if (last && last[0] === part[0][0] && last[1] === part[0][1]) part.shift();
     for (const position of part) coordinates.push(position);
+    waypointIndices.push(coordinates.length - 1);
     for (const turn of leg.maneuvers || [])
       if (turn.instruction) maneuvers.push(turn.instruction);
   }
   return {
     geometry: { type: "LineString", coordinates },
     waypoints,
+    waypointIndices,
     km: trip.summary.length,
     seconds: trip.summary.time,
     maneuvers,
@@ -121,6 +124,9 @@ export function toFeature(route) {
       seconds,
       maneuvers,
       waypoints,
+      checkpoints: route.checkpoints || [],
+      interestStops: route.interestStops || [],
+      elevation: route.elevation || [],
       ...(route.offlinePackageId && {
         offlinePackageId: route.offlinePackageId,
       }),
@@ -151,5 +157,8 @@ export function fromFeature(f) {
     geometry: f.geometry,
     maneuvers: maneuvers || [],
     waypoints: waypoints || [],
+    checkpoints: (f.properties.checkpoints || []).filter(isPosition),
+    interestStops: (f.properties.interestStops || []).filter((p) => typeof p?.name === "string" && Number.isFinite(p.meters)),
+    elevation: (f.properties.elevation || []).filter((p) => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)),
   };
 }

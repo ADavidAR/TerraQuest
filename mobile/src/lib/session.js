@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 
 import { savedRoutes, syncRoutes } from "../routing/repository";
 import { readCompletions, recordCompletion } from "./expeditions";
+import elevations from "../../assets/field/elevations.json";
 import { localTrails } from "../routing/localTrails";
 
 export const forest = require("../../assets/field/forest.jpg");
@@ -57,6 +58,12 @@ export const trails = [
     ...trail,
     offlinePackageId,
     bundled: true,
+    elevation: elevations[trail.id],
+    checkpoints: [coordinates[0], coordinates[coordinates.length - 1]],
+    interestStops: [
+      { name: "Salida", meters: 0 },
+      { name: "Llegada", meters: elevations[trail.id].at(-1)[0] },
+    ],
     km,
     seconds,
     maneuvers,

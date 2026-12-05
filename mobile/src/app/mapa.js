@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Page, Card, Txt, Button, Sheet } from "../lib/ui";
 import { useSession } from "../lib/session";
 import RouteMap from "../routing/RouteMap";
+import ElevationCard from "../routing/ElevationCard";
 import OfflineButton from "../routing/OfflineButton";
 const centers = {
   celaque: [-88.68, 14.55],
@@ -33,14 +34,14 @@ export default function Mapa() {
           <Txt bold size={21}>
             Elige tu próxima ruta
           </Txt>
-          <Txt>Busca un sendero para ver el mapa y sus paradas.</Txt>
+          <Txt>Busca un sendero para ver el recorrido y su perfil altimétrico.</Txt>
           <Button onPress={() => router.push("/explorar")}>
             Buscar una ruta
           </Button>
         </Card>
       </Page>
     );
-  const points = trail.waypoints || [];
+  const points = trail.checkpoints || [];
   const tracking = activeTrailId === trail.id;
   return (
     <Page
@@ -65,6 +66,7 @@ export default function Mapa() {
       />
       {trail.geometry ? (
         <>
+          <ElevationCard key={"altura-" + trail.id} route={trail} />
           <OfflineButton
             key={trail.id}
             route={trail}
@@ -82,7 +84,7 @@ export default function Mapa() {
           )}
           <Txt>
             {visitsTrailId === trail.id ? visits.length : 0} de {points.length}{" "}
-            paradas registradas
+            checkpoints registrados
           </Txt>
           <Button onPress={() => ask(true)}>
             {tracking ? "Finalizar expedición" : "Comenzar ruta"}
@@ -100,7 +102,7 @@ export default function Mapa() {
           <Button
             onPress={() => {
               const [lon, lat] =
-                points[0] || centers[trail.id] || centers.celaque;
+                trail.waypoints?.[0] || centers[trail.id] || centers.celaque;
               router.push({
                 pathname: "/nueva-ruta",
                 params: { from: "mapa", lon, lat },
@@ -112,7 +114,7 @@ export default function Mapa() {
         </Card>
       )}
       {point !== null && (
-        <Sheet title={"Parada " + (point + 1)} onClose={() => select(null)}>
+        <Sheet title={"Checkpoint " + (point + 1)} onClose={() => select(null)}>
           <Txt>{points[point]?.slice().reverse().join(", ")}</Txt>
           <Button
             disabled={!tracking || visits.includes(point)}

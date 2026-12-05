@@ -38,7 +38,7 @@ export default function RouteMap({ geometry, points = [], onAdd, onPoint }) {
       {onPoint &&
         points.map((_, i) => (
           <Button secondary key={i} onPress={() => onPoint(i)}>
-            Punto {i + 1}
+            Checkpoint {i + 1}
           </Button>
         ))}
     </Card>

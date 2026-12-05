@@ -36,6 +36,14 @@ function valid(f) {
     Array.isArray(p.waypoints) &&
     p.waypoints.length >= 2 &&
     p.waypoints.every(position) &&
+    (p.checkpoints === undefined || (Array.isArray(p.checkpoints) && p.checkpoints.every(position))) &&
+    (p.interestStops === undefined || (Array.isArray(p.interestStops) && p.interestStops.every(
+      (stop) => typeof stop?.name === "string" && Number.isFinite(stop.meters) && stop.meters >= 0
+    ))) &&
+    (p.elevation === undefined || (Array.isArray(p.elevation) && p.elevation.every(
+      (sample, i) => Array.isArray(sample) && sample.length === 2 && sample.every(Number.isFinite)
+        && (i === 0 ? sample[0] === 0 : sample[0] > p.elevation[i - 1][0])
+    ))) &&
     Array.isArray(p.maneuvers) &&
     p.maneuvers.every((m) => typeof m === "string")
   );
