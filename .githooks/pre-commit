@@ -1,0 +1,16 @@
+#!/bin/sh
+# Inspect destination paths, including forced additions and renames.
+exec node -e '
+const {execFileSync} = require("node:child_process");
+const paths = execFileSync("git", ["diff", "--cached", "--no-renames", "--name-only", "--diff-filter=ACMT", "-z"], {encoding:"utf8",maxBuffer:67108864}).split("\0").filter(Boolean);
+const extensions = new Set("md markdown mdown mkd mdx rst adoc asciidoc txt text pdf doc docx docm dot dotx odt ott rtf xls xlsx xlsm ods ppt pptx pptm odp pages numbers key epub org tex".split(" "));
+const directories = new Set("doc docs documentation .planning .codex".split(" "));
+for (const path of paths) {
+  const parts = path.toLowerCase().split("/");
+  const name = parts.pop();
+  if (parts.some(p => directories.has(p)) || extensions.has(name.split(".").pop()) ||
+      /^(readme|changelog|contributing|authors|license|licence|notice)(\.|$)/.test(name)) {
+    console.error("Documento bloqueado por TerraQuest: " + path);
+    process.exitCode = 1;
+  }
+}'
