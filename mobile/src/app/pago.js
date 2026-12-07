@@ -4,27 +4,16 @@ import { Page, Card, Txt, Button, Chips, Sheet } from "../components/ui";
 import { useSession, money } from "../lib/session";
 
 export default function Pago() {
-  const { event, entries, update } = useSession(),
+  const { event, entries, transact } = useSession(),
     [method, set] = useState("Tarjeta"),
     [leave, ask] = useState(false);
-  function confirm() {
-    update((prev) => {
-      if (prev.entries.some((e) => e.id === event.id)) return {};
-      return {
-        entries: [
-          ...prev.entries,
-          {
-            ...event,
-            bib: "TQ-" + String(prev.entries.length + 85).padStart(3, "0"),
-            method: event.price ? method : "Gratuita",
-          },
-        ],
-        events: prev.events.map((e) =>
-          e.id === event.id ? { ...e, seats: Math.max(0, e.seats - 1) } : e,
-        ),
-      };
-    });
-    router.replace("/dorsal");
+  const [busy, setBusy] = useState(false), [error, fail] = useState("");
+  async function confirm() {
+    setBusy(true);
+    try {
+      await transact({ type: "register", id: event.id, method });
+      router.replace("/dorsal");
+    } catch (e) { fail(e.message); } finally { setBusy(false); }
   }
   return (
     <Page
@@ -52,7 +41,8 @@ export default function Pago() {
         </Card>
       )}
       <Txt>Esta inscripción no realiza cargos.</Txt>
-      <Button onPress={confirm}>
+      {!!error && <Txt>{error}</Txt>}
+      <Button disabled={busy} onPress={confirm}>
         {entries.some((e) => e.id === event.id)
           ? "Ver dorsal"
           : "Confirmar inscripción"}

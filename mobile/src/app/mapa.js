@@ -20,7 +20,7 @@ export default function Mapa() {
       update,
       accessToken,
       isOrganizer,
-      finishExpedition,
+      finishExpedition, transact, expeditionId, activeRoute,
     } = useSession(),
     [point, select] = useState(null),
     [confirm, ask] = useState(false);
@@ -113,14 +113,16 @@ export default function Mapa() {
           </Button>
         </Card>
       )}
+      {activeRoute && !tracking && <Button secondary onPress={() => update({ trail: activeRoute })}>Volver a la expedición activa</Button>}
       {point !== null && (
         <Sheet title={"Checkpoint " + (point + 1)} onClose={() => select(null)}>
+          {!!saveError && <Txt>{saveError}</Txt>}
           <Txt>{points[point]?.slice().reverse().join(", ")}</Txt>
           <Button
             disabled={!tracking || visits.includes(point)}
-            onPress={() => {
-              update({ visits: [...visits, point] });
-              select(null);
+            onPress={async () => {
+              try { await transact({ type: "visit", id: expeditionId, point }); select(null); }
+              catch (e) { setSaveError(e.message); }
             }}
           >
             Registrar visita
@@ -141,17 +143,10 @@ export default function Mapa() {
               setSaveError("");
               try {
                 if (tracking) await finishExpedition(trail);
-                else
-                  update({
-                    activeTrailId: trail.id,
-                    visitsTrailId: trail.id,
-                    visits: [],
-                  });
+                else await transact({ type: "start", trail });
                 ask(false);
-              } catch {
-                setSaveError(
-                  "No se pudo guardar la expedición. Vuelve a intentarlo.",
-                );
+              } catch (e) {
+                setSaveError(e.message);
               } finally {
                 setSaving(false);
               }

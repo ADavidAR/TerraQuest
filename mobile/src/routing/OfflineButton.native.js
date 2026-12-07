@@ -108,11 +108,16 @@ export default function OfflineButton({ route, accessToken }) {
       }
       let packs = await routePacks(route);
       if (!alive) return;
-      if (!(apiRoot && route.offlinePackageId)) {
-        const { region, metadata } = localPackage(route);
+      const descriptor = apiRoot && route.offlinePackageId
+        ? await savedPackage(route)
+        : localPackage(route);
+      if (!alive) return;
+      if (descriptor) {
+        const { region, metadata } = descriptor;
         const signature = packageSignature(metadata);
         packs = packs.filter((pack) => matchesPack(pack, signature, region));
       }
+      else packs = [];
       // También reconoce descargas de la versión anterior, sin firma ni fecha.
       const latest = packs.sort(
         (a, b) => (b.metadata.createdAt || 0) - (a.metadata.createdAt || 0),

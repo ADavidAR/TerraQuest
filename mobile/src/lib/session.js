@@ -1,3 +1,5 @@
+import { localTransactions } from "../../backend-local/transactions.mjs";
+import storage from "../../backend-local/storage";
 import { profileStops } from "../../backend-local/profileStops.mjs";
 import React, { createContext, useContext, useState, useEffect } from "react";
 
@@ -122,7 +124,9 @@ export const events = [
     seats: 20,
   },
 ];
+const transactions = localTransactions(storage, events);
 const initial = {
+  invoices: [], gross: 0,
   signedIn: false,
   profile: {
     name: "Explorador",
@@ -178,8 +182,15 @@ export function SessionProvider({ children }) {
   }, []);
   async function enterSession(email, profile, catalogToken = null) {
     const completions = await readCompletions(email);
+    let saved = await transactions(email, profile.role);
+    // Recupera un cierre interrumpido después de escribir el historial de la cuenta.
+    if (saved.expeditionId && completions.some(entry => entry.id === saved.expeditionId)) {
+      saved = await transactions(email, profile.role, { type: "finish", id: saved.expeditionId });
+    }
     setData((prev) => ({
       ...initial,
+      ...saved,
+      trail: saved.activeRoute,
       routes: prev.routes,
       signedIn: true,
       catalogToken,
@@ -187,6 +198,13 @@ export function SessionProvider({ children }) {
       profile,
       completions,
     }));
+  }
+  async function transact(action) {
+    const saved = await transactions(data.email, data.profile.role, action);
+    setData(prev => prev.email === data.email ? {
+      ...prev, ...saved,
+      ...(action.type === "start" && { trail: saved.activeRoute }),
+    } : prev);
   }
   function signOut() {
     setData((prev) => ({ ...initial, routes: prev.routes }));
@@ -198,6 +216,7 @@ export function SessionProvider({ children }) {
       data.expeditionId,
       trail,
     );
+    await transact({ type: "finish", id: data.expeditionId });
     setData((prev) =>
       prev.email !== data.email
         ? prev
@@ -214,16 +233,7 @@ export function SessionProvider({ children }) {
   const update = (patch) =>
     setData((prev) => {
       const changes = typeof patch === "function" ? patch(prev) : patch;
-      const starting =
-        changes.activeTrailId && changes.activeTrailId !== prev.activeTrailId;
-      return {
-        ...prev,
-        ...changes,
-        ...(starting && {
-          expeditionId:
-            Date.now().toString(36) + Math.random().toString(36).slice(2),
-        }),
-      };
+      return { ...prev, ...changes };
     });
   return (
     <Context.Provider
@@ -234,6 +244,7 @@ export function SessionProvider({ children }) {
         enterSession,
         signOut,
         finishExpedition,
+        transact,
       }}
     >
       {children}

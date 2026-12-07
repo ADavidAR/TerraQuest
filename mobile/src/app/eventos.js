@@ -5,9 +5,10 @@ import { useSession, money } from "../lib/session";
 
 import ElevationCard from "../routing/ElevationCard";
 export default function Eventos() {
-  const { events, update } = useSession(),
+  const { events, update, transact } = useSession(),
     [start, ask] = useState(false),
     [q, search] = useState("");
+  const [error, fail] = useState("");
   const main = events.find((e) => e.id === "volcan") || events[0],
     r = main.trail;
   return (
@@ -63,17 +64,14 @@ export default function Eventos() {
       </Button>
       {start && (
         <Sheet title="Comenzar expedición" onClose={() => ask(false)}>
+          {!!error && <Txt>{error}</Txt>}
           <Txt>
             {r.name} · {r.km} km
           </Txt>
           <Button
-            onPress={() => {
-              update((session) => ({
-                trail: r,
-                activeTrailId: r.id,
-                visitsTrailId: r.id,
-                visits: session.activeTrailId === r.id ? session.visits : [],
-              }));
+            onPress={async () => {
+              try { await transact({ type: "start", trail: r }); }
+              catch (e) { fail(e.message); return; }
               ask(false);
               router.push("/mapa");
             }}

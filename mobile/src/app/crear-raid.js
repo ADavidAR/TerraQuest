@@ -18,7 +18,7 @@ function validDate(s) {
   return Number.isFinite(d.getTime()) && d.toISOString().startsWith(s);
 }
 export default function CrearRaid() {
-  const { draft, raidTrail, update } = useSession(),
+  const { draft, raidTrail, update, transact } = useSession(),
     [modal, open] = useState(""),
     [error, fail] = useState("");
   const change = (k, v) => update((p) => ({ draft: { ...p.draft, [k]: v } }));
@@ -41,7 +41,8 @@ export default function CrearRaid() {
     fail("");
     open("Publicar raid");
   }
-  function publish() {
+  const [publishing, setPublishing] = useState(false);
+  async function publish() {
     const e = {
       id: "raid-" + Date.now(),
       name: draft.name.trim(),
@@ -54,7 +55,11 @@ export default function CrearRaid() {
       mode: draft.mode || "Trail",
       contact: draft.contact,
     };
-    update((p) => ({ events: [e, ...p.events], event: e, draft: {} }));
+    setPublishing(true);
+    try { await transact({ type: "publish", event: e }); }
+    catch (err) { fail(err.message); open(""); return; }
+    finally { setPublishing(false); }
+    update({ event: e, draft: {} });
     open("");
     router.replace("/catalogo");
   }
@@ -109,7 +114,7 @@ export default function CrearRaid() {
                 {draft.start} a {draft.end} · {draft.capacity} cupos ·{" "}
                 {money(draft.price)}
               </Txt>
-              <Button onPress={publish}>Confirmar publicación local</Button>
+              <Button disabled={publishing} onPress={publish}>Confirmar publicación local</Button>
             </>
           ) : (
             <Button
