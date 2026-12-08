@@ -11,7 +11,6 @@ import { localTrails } from "../../backend-local/localTrails";
 
 export const forest = require("../../assets/field/forest.jpg");
 export const volcano = require("../../assets/field/volcano.jpg");
-export const portrait = require("../../assets/field/portrait.jpg");
 export const trails = [
   {
     id: "celaque",

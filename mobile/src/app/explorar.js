@@ -27,7 +27,7 @@ export default function Explorar() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filters}>
         {filters.map(([label, value]) => (
           <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: filter === value }}
-            onPress={() => select(value)} style={[s.filter, filter === value && s.selected]}>
+            onPress={() => select(value)} style={({ pressed }) => [s.filter, filter === value && s.selected, pressed && { opacity: 0.72 }]}>
             <Txt bold size={13} tone={filter === value ? color.white : color.ink}>{label}</Txt>
           </Pressable>
         ))}
@@ -73,7 +73,7 @@ export default function Explorar() {
 const s = StyleSheet.create({
   search: { backgroundColor: color.sky, color: color.ink, paddingHorizontal: 16, minHeight: 48, borderRadius: 12 },
   filters: { gap: 8 },
-  filter: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: color.sky },
+  filter: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: color.controlBorder, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, backgroundColor: color.sky },
   selected: { backgroundColor: color.ink },
   banner: { flexDirection: "row", gap: 10, alignItems: "center", padding: 12, borderRadius: 12, backgroundColor: color.sky },
   bannerTitle: { flex: 1, gap: 4 },

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { router } from "expo-router";
 import { View, Image, Pressable } from "react-native";
 import { Page, Card, Row, Txt, Button, Chips, Field, Sheet, color } from "../components/ui";
-import { useSession, badges, portrait } from "../lib/session";
+import { useSession, badges } from "../lib/session";
 
 import { expeditionStats } from "../lib/missions";
 
@@ -30,15 +30,15 @@ export default function Perfil() {
     [error, setError] = useState(""),
     [alias, edit] = useState(profile.alias),
     [specialty, setSpecialty] = useState(profile.specialty);
+  const avatarLetters = Array.from((profile.alias?.trim() || profile.name?.trim() || "EX").normalize("NFC")).slice(0, 2).join("").toLocaleUpperCase("es");
   const stats = expeditionStats(completions);
   return (
     <Page title="Perfil del explorador" kicker="Credencial de campo">
       <Card blue>
         <Row>
-          <Image
-            source={portrait}
-            style={{ width: 72, height: 72, borderRadius: 14 }}
-          />
+          <View accessible={false} style={{ width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", backgroundColor: color.ink }}>
+            <Txt bold size={26} tone={color.white}>{avatarLetters}</Txt>
+          </View>
           <View>
             <Txt bold size={21}>
               {profile.alias}
@@ -97,7 +97,7 @@ export default function Perfil() {
           {modal === "Editar perfil" ? (
             <>
               <Field label="Nombre completo" value={name} onChangeText={setName} />
-              <Field label="País" value={country} onChangeText={setCountry} />
+              <Field label="PaÃ­s" value={country} onChangeText={setCountry} />
               <Field label="Alias" value={alias} onChangeText={edit} />
               <Chips
                 items={["Senderismo", "Trail running"]}
@@ -114,13 +114,13 @@ export default function Perfil() {
                     await editProfile({ name, alias, country, specialty });
                     open("");
                   } catch {
-                    setError("No se pudo guardar el perfil. Inténtalo de nuevo.");
+                    setError("No se pudo guardar el perfil. IntÃ©ntalo de nuevo.");
                   } finally {
                     setSaving(false);
                   }
                 }}
               >
-                {saving ? "Guardando…" : "Guardar cambios"}
+                {saving ? "Guardandoâ€¦" : "Guardar cambios"}
               </Button>
             </>
           ) : modal === "Gestionar mochila" ? (
@@ -142,7 +142,9 @@ export default function Perfil() {
                     })
                   }
                   style={({ pressed }) => ({
-                    backgroundColor: color.sky,
+                    borderWidth: 1,
+                    borderColor: color.controlBorder,
+                    backgroundColor: selected ? color.sky : color.white,
                     borderRadius: 9,
                     padding: 10,
                     opacity: disabled ? 0.45 : pressed ? 0.8 : 1,

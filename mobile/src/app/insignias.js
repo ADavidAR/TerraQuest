@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Image, Pressable } from "react-native";
-import { Page, Card, Row, Txt, Chips, Sheet } from "../components/ui";
+import { Page, Card, Row, Txt, Chips, Sheet, color } from "../components/ui";
 import { useSession, badges } from "../lib/session";
 
 export default function Insignias() {
@@ -30,7 +30,7 @@ export default function Insignias() {
             <Row>{badges
               .filter((b) => b.tier === t)
               .map((b) => (
-                <Pressable key={b.name} accessibilityRole="button" onPress={() => open(b)} style={{alignItems:"center",gap:8,padding:12,borderRadius:10,backgroundColor:"#e7f0f4"}}>
+                <Pressable key={b.name} accessibilityRole="button" onPress={() => open(b)} style={({ pressed }) => ({opacity: pressed ? 0.72 : 1, borderWidth: 1, borderColor: color.controlBorder, alignItems:"center",gap:8,padding:12,borderRadius:10,backgroundColor:"#e7f0f4"})}>
                   <Image source={b.artwork} style={{width:48,height:48}} />
                   <Txt bold size={13}>{b.name}</Txt>
                 </Pressable>

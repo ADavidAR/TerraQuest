@@ -20,6 +20,7 @@ export const color = {
   sky: "#e8f2f6",
   orange: "#ad5408",
   line: "#d6e2dc",
+  controlBorder: "#637c72",
   white: "#fff",
 };
 export function Txt({
@@ -86,7 +87,8 @@ export function Button({
       style={({ pressed }) => [
         s.button,
         {
-          backgroundColor: secondary ? color.sky : color.orange,
+          backgroundColor: secondary ? color.white : color.orange,
+          borderColor: secondary ? color.controlBorder : "#804006",
           opacity: disabled ? 0.45 : pressed ? 0.8 : 1,
         },
       ]}
@@ -106,9 +108,10 @@ export function Chips({ items, value, onChange }) {
           accessibilityState={{ selected: x === value }}
           key={x}
           onPress={() => onChange(x)}
-          style={[
+          style={({ pressed }) => [
             s.chip,
-            { backgroundColor: x === value ? color.ink : color.sky },
+            pressed && s.pressed,
+            { backgroundColor: x === value ? color.ink : color.white },
           ]}
         >
           <Txt size={13} bold tone={x === value ? "#fff" : color.ink}>
@@ -210,7 +213,7 @@ export function Page({
             <Pressable
               accessibilityLabel="Volver"
               accessibilityRole="button"
-              hitSlop={8}
+              style={({ pressed }) => [s.back, pressed && s.pressed]}
               onPress={onBack || (() => router.back())}
             >
               <Txt bold size={22}>
@@ -241,7 +244,7 @@ export function Page({
           <View style={s.tabs}>
             {tabs.map(([url, icon, label]) => (
               <Pressable
-                style={s.tab}
+                style={({ pressed }) => [s.tab, path === url && s.activeTab, pressed && s.pressed]}
                 accessibilityRole="button"
                 accessibilityState={{ selected: path === url }}
                 key={url}
@@ -291,14 +294,17 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: color.line,
   },
+  back: { width: 44, height: 44, alignItems: "center", justifyContent: "center", backgroundColor: color.white, borderRadius: 9, borderWidth: 1, borderColor: color.controlBorder },
+  pressed: { opacity: 0.72 },
   button: {
+    borderWidth: 1.5,
     padding: 13,
     minHeight: 46,
     borderRadius: 9,
     alignItems: "center",
     justifyContent: "center",
   },
-  chip: { borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
+  chip: { borderWidth: 1, borderColor: color.controlBorder, minHeight: 44, justifyContent: "center", borderRadius: 18, paddingHorizontal: 13, paddingVertical: 9 },
   field: {
     padding: 13,
     backgroundColor: "white",
@@ -317,12 +323,15 @@ const s = StyleSheet.create({
   },
   overlay: { backgroundColor: "#142c25bb", padding: 15, gap: 4 },
   tabs: {
+    gap: 3,
+    padding: 4,
     flexDirection: "row",
     borderTopWidth: 1,
     borderColor: color.line,
     backgroundColor: "#fff",
   },
-  tab: { flex: 1, alignItems: "center", paddingVertical: 7 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 5, borderRadius: 8, borderWidth: 1, borderColor: color.controlBorder, backgroundColor: color.white },
+  activeTab: { backgroundColor: "#fff0de", borderColor: color.orange },
   veil: { flex: 1, backgroundColor: "#15261ea8", justifyContent: "flex-end" },
   sheet: {
     maxHeight: "86%",

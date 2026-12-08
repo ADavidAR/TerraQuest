@@ -139,14 +139,16 @@ export default function RouteMap({
             accessibilityLabel={step === 1 ? "Acercar mapa" : "Alejar mapa"}
             key={step}
             onPress={() => zoom(step)}
-            style={{
-              backgroundColor: "white",
+            style={({ pressed }) => ({
+              borderWidth: 1,
+              borderColor: "#637c72",
+              backgroundColor: pressed ? "#e8f2f6" : "white",
               borderRadius: 6,
               width: 44,
               height: 44,
               alignItems: "center",
               justifyContent: "center",
-            }}
+            })}
           >
             <Text style={{ fontSize: 24, color: "#254c40" }}>
               {step === 1 ? "+" : "−"}
