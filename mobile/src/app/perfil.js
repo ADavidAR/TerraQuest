@@ -22,8 +22,12 @@ function BadgeRow({ badge, selected }) {
 }
 
 export default function Perfil() {
-  const { profile, equipment, entries, update, completions, isOrganizer, signOut } = useSession(),
+  const { profile, equipment, entries, update, completions, isOrganizer, editProfile, signOut } = useSession(),
     [modal, open] = useState(""),
+    [name, setName] = useState(profile.name),
+    [country, setCountry] = useState(profile.country),
+    [saving, setSaving] = useState(false),
+    [error, setError] = useState(""),
     [alias, edit] = useState(profile.alias),
     [specialty, setSpecialty] = useState(profile.specialty);
   const stats = expeditionStats(completions);
@@ -50,6 +54,9 @@ export default function Perfil() {
         <Button
           secondary
           onPress={() => {
+            setError("");
+            setName(profile.name);
+            setCountry(profile.country);
             edit(profile.alias);
             setSpecialty(profile.specialty);
             open("Editar perfil");
@@ -86,25 +93,34 @@ export default function Perfil() {
         Historial de dorsales
       </Button>
       {!!modal && (
-        <Sheet title={modal} onClose={() => open("")}>
+        <Sheet title={modal} onClose={() => { if (!saving) open(""); }}>
           {modal === "Editar perfil" ? (
             <>
+              <Field label="Nombre completo" value={name} onChangeText={setName} />
+              <Field label="País" value={country} onChangeText={setCountry} />
               <Field label="Alias" value={alias} onChangeText={edit} />
               <Chips
                 items={["Senderismo", "Trail running"]}
                 value={specialty}
                 onChange={setSpecialty}
               />
+              {!!error && <Txt tone={color.orange}>{error}</Txt>}
               <Button
-                disabled={!alias.trim()}
-                onPress={() => {
-                  update({
-                    profile: { ...profile, alias: alias.trim(), specialty },
-                  });
-                  open("");
+                disabled={saving || !alias.trim() || !name.trim() || !country.trim()}
+                onPress={async () => {
+                  setSaving(true);
+                  setError("");
+                  try {
+                    await editProfile({ name, alias, country, specialty });
+                    open("");
+                  } catch {
+                    setError("No se pudo guardar el perfil. Inténtalo de nuevo.");
+                  } finally {
+                    setSaving(false);
+                  }
                 }}
               >
-                Guardar cambios
+                {saving ? "Guardando…" : "Guardar cambios"}
               </Button>
             </>
           ) : modal === "Gestionar mochila" ? (

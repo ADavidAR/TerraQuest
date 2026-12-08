@@ -43,12 +43,23 @@ async function lookup(email) {
   if (seed) return seed;
   return JSON.parse((await storage.getItem(key(email))) || "null");
 }
+const profileKey = (email) => "terraquest.profile.v1:" + normalize(email);
+
+export async function saveProfile(email, { name, alias, country, specialty }) {
+  const edits = { name: name.trim(), alias: alias.trim(), country: country.trim(), specialty };
+  if (!edits.name || !edits.alias || !edits.country || !["Senderismo", "Trail running"].includes(specialty))
+    throw new Error("Completa el nombre, el alias, el país y la especialidad.");
+  await storage.setItem(profileKey(email), JSON.stringify(edits));
+  return edits;
+}
+
 export async function signIn(email, password) {
   email = normalize(email);
   const account = await lookup(email);
   if (!account || account.digest !== (await digest(email, password)))
     throw new Error("Correo o contraseÃ±a incorrectos.");
-  const profile = { role: "explorador", ...account.profile };
+  const edits = JSON.parse((await storage.getItem(profileKey(email))) || "{}");
+  const profile = { ...account.profile, ...edits, role: account.profile.role || "explorador" };
   const catalogToken = profile.role === "organizador"
     ? await digest(email, password, "terraquest.catalog:")
     : null;

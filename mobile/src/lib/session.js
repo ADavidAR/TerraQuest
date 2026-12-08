@@ -1,3 +1,4 @@
+import { saveProfile } from "../../backend-local/localAccounts";
 import { localTransactions } from "../../backend-local/transactions.mjs";
 import storage from "../../backend-local/storage";
 import { profileStops } from "../../backend-local/profileStops.mjs";
@@ -206,6 +207,12 @@ export function SessionProvider({ children }) {
       ...(action.type === "start" && { trail: saved.activeRoute }),
     } : prev);
   }
+  async function editProfile(fields) {
+    const edits = await saveProfile(data.email, fields);
+    setData(prev => prev.signedIn && prev.email === data.email
+      ? { ...prev, profile: { ...prev.profile, ...edits } }
+      : prev);
+  }
   function signOut() {
     setData((prev) => ({ ...initial, routes: prev.routes }));
   }
@@ -242,6 +249,7 @@ export function SessionProvider({ children }) {
         isOrganizer: data.profile.role === "organizador",
         update,
         enterSession,
+        editProfile,
         signOut,
         finishExpedition,
         transact,
